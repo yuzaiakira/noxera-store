@@ -237,7 +237,7 @@ export function HomePage() {
   const arrivals = products.filter((product) => product.fresh || product.bestseller).slice(0, 8)
   return <div className="home-page" ref={homeRef}>
     <section className="hero page-gutter" aria-labelledby="hero-title">
-      <div className="hero-media"><img src={asset('assets/hero-noxera.webp')} alt="" fetchPriority="high" /></div>
+      <div className="hero-media"><picture><source media="(max-width: 760px)" srcSet={asset('assets/hero-noxera-mobile.webp')} /><img src={asset('assets/hero-noxera.webp')} alt="" width="1672" height="941" fetchPriority="high" decoding="async" /></picture></div>
       <div className="hero-shade" />
       <div className="hero-content">
         <span className="eyebrow">THE NOXERA EDIT / 06</span>
