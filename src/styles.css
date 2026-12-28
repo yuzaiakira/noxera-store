@@ -274,16 +274,15 @@ html[dir="ltr"] .hero-content { text-align: left; direction: ltr; }
 .signature-story { position: relative; margin-top: clamp(72px,10vw,148px); background: linear-gradient(180deg,var(--bg),#111317 11%,#111317 89%,var(--bg)); }
 .signature-pin { position: relative; max-width: var(--content); display: grid; grid-template-columns: 1.06fr .94fr; align-items: start; gap: clamp(28px,6vw,92px); margin-inline: auto; padding-block: clamp(48px,7vw,96px); }
 .signature-story-desktop .signature-pin { z-index: 1; height: 100svh; min-height: 650px; max-height: 1050px; align-items: center; padding-block: 0; }
-.signature-art { position: relative; height: min(66vh,660px); min-height: 430px; display: grid; place-items: center; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 52% 46%,#22252a 0%,#111317 48%,#0d0f12 100%); }
-.signature-art::before { position: absolute; z-index: 1; inset: 8%; content: ''; border: 1px solid rgba(255,255,255,.06); pointer-events: none; }
-.signature-art::after { position: absolute; z-index: 1; inset: 15% 50%; content: ''; border-inline-start: 1px solid rgba(198,168,117,.12); pointer-events: none; }
-.signature-device { position: relative; z-index: 2; width: min(78%,650px); height: 94%; object-fit: contain; mix-blend-mode: screen; filter: brightness(1.06); transform-style: preserve-3d; will-change: transform; }
-.signature-device { -webkit-mask-image: radial-gradient(ellipse 66% 70% at center, #000 38%, transparent 78%); mask-image: radial-gradient(ellipse 66% 70% at center, #000 38%, transparent 78%); }
+.signature-art { position: relative; height: min(66vh,660px); min-height: 430px; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 52% 46%,#25272a 0%,#111317 48%,#0d0f12 100%); }
+.signature-model { position: absolute; z-index: 2; inset: 0; overflow: hidden; }
+.signature-model-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .55s var(--motion-ease-out); }
+.signature-model.is-ready .signature-model-canvas { opacity: 1; }
+.signature-model-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: screen; filter: brightness(1.06); -webkit-mask-image: radial-gradient(ellipse 66% 70% at center, #000 38%, transparent 78%); mask-image: radial-gradient(ellipse 66% 70% at center, #000 38%, transparent 78%); transition: opacity .55s var(--motion-ease-out); }
+.signature-model.is-ready .signature-model-fallback { opacity: 0; }
 .signature-glow { position: absolute; z-index: 0; width: 58%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle,rgba(198,168,117,.3),transparent 69%); filter: blur(24px); }
-.signature-orbit { position: absolute; z-index: 1; width: 58%; aspect-ratio: 1; border: 1px solid rgba(214,190,150,.13); border-radius: 50%; transform: rotateX(68deg); pointer-events: none; }
-.signature-orbit span { position: absolute; inset: 12%; border: 1px solid rgba(255,255,255,.055); border-radius: 50%; }
-.signature-orbit span:last-child { inset: 27%; border-color: rgba(214,190,150,.12); }
-.signature-art-label { position: absolute; z-index: 3; inset-inline: 20px; bottom: 17px; display: flex; justify-content: space-between; color: #8e9096; font: 500 8px 'DM Sans',sans-serif; letter-spacing: .14em; }
+.signature-art-label { position: absolute; z-index: 3; inset-inline: 20px; bottom: 17px; display: flex; justify-content: space-between; color: #b4b1a9; font: 500 8px 'DM Sans',sans-serif; letter-spacing: .14em; pointer-events: none; }
+.signature-art-count { direction: ltr; unicode-bidi: isolate; }
 .signature-copy { position: relative; width: 100%; max-width: 500px; padding-block: 10px; }
 .signature-copy > .eyebrow { margin-bottom: 11px; }
 .signature-copy-intro { margin-bottom: clamp(28px,5vh,58px); }
@@ -295,6 +294,9 @@ html[dir="ltr"] .hero-content { text-align: left; direction: ltr; }
 .signature-story-desktop .signature-chapters { min-height: 278px; }
 .signature-story-desktop .signature-chapter { position: absolute; inset: 0; width: 100%; pointer-events: none; }
 .signature-story-desktop .signature-chapter[aria-hidden="false"] { pointer-events: auto; }
+.signature-story-mobile .signature-pin { height: min(100svh,950px); min-height: 560px; max-height: 950px; padding-block: 0; overflow: hidden; }
+.signature-story-mobile .signature-chapter { position: absolute; inset: 0; width: 100%; pointer-events: none; }
+.signature-story-mobile .signature-chapter[aria-hidden="false"] { pointer-events: auto; }
 .signature-number { display: inline-block; margin-bottom: 5px; color: var(--gold); font: 500 10px 'DM Sans',sans-serif; }
 .signature-chapter h3 { max-width: 450px; margin: 0; white-space: pre-line; font-size: clamp(32px,4.7vw,61px); line-height: 1.25; letter-spacing: -.06em; font-weight: 500; }
 .signature-chapter p { max-width: 370px; margin: 12px 0 18px; color: var(--muted); font-size: 12px; }
@@ -302,9 +304,12 @@ html[dir="ltr"] .hero-content { text-align: left; direction: ltr; }
 .signature-spec span { color: #7d818a; font: 500 8px 'DM Sans',sans-serif; letter-spacing: .13em; }
 .signature-spec b { color: #d0d1d3; font-size: 10px; font-weight: 400; }
 .signature-progress { display: flex; gap: 9px; margin-block: 12px 8px; }
-.signature-progress button { position: relative; width: 48px; min-height: 44px; padding: 0; border: 0; border-top: 1px solid #414349; color: #969ba5; background: transparent; text-align: start; font: 8px 'DM Sans',sans-serif; cursor: pointer; }
-.signature-progress button.active { border-color: var(--gold); color: var(--gold); }
-.signature-progress button span { position: absolute; top: 7px; }
+.signature-progress button { position: relative; width: 48px; min-height: 44px; padding: 0; border: 0; color: #969ba5; background: transparent; text-align: start; font: 8px 'DM Sans',sans-serif; cursor: pointer; }
+.signature-progress button::before,.signature-progress button::after { position: absolute; inset-inline: 0; top: 0; height: 1px; content: ''; }
+.signature-progress button::after { background: #414349; }
+.signature-progress button::before { z-index: 1; inset-inline-end: auto; width: var(--stage-progress,0%); background: var(--gold); }
+.signature-progress button.active { color: var(--gold-light); }
+.signature-progress button span { position: absolute; top: 8px; }
 .signature-progress button:focus-visible { outline: 1px solid var(--gold-light); outline-offset: 3px; }
 .campaign-grid { display: grid; grid-template-columns: 1.12fr .88fr; gap: 12px; }
 .campaign-panel { position: relative; min-height: 640px; overflow: hidden; isolation: isolate; background: #111317; }
@@ -776,8 +781,10 @@ html[dir="rtl"] .category-hero-gradient { background: linear-gradient(270deg,#11
   .category-arrow { top: 10px; inset-inline-end: 10px; }.category-arrow svg { width: 16px; }
   .signature-story { min-height: 0; margin-top: 78px; }
   .signature-pin { height: auto; min-height: 0; max-height: none; grid-template-columns: 1fr; align-content: initial; gap: 22px; padding-block: 20px; }
-  .signature-art { height: clamp(240px,44svh,360px); min-height: 0; }
-  .signature-device { width: 76%; height: 100%; }
+  .signature-art { position: relative; z-index: 4; top: auto; height: clamp(240px,42svh,360px); min-height: 0; margin-inline: calc(var(--page) * -1); padding-inline: var(--page); border-bottom: 1px solid rgba(255,255,255,.07); background: #111317; }
+  .signature-model { inset-inline: var(--page); }
+  .signature-art-label { inset-inline: calc(var(--page) + 10px); bottom: 10px; font-size: 7px; }
+  .signature-glow { width: 70%; }
   .signature-copy { padding-block: 4px; }
   .signature-copy > .eyebrow { margin-bottom: 5px; font-size: 7px; }
   .signature-copy-intro { margin-bottom: 16px; }
@@ -785,7 +792,7 @@ html[dir="rtl"] .category-hero-gradient { background: linear-gradient(270deg,#11
   .signature-copy-intro > span { display: inline; font-size: 8px; }
   .signature-price { display: inline-block; font-size: 8px; }
   .signature-chapters { display: grid; min-height: 0; }
-  .signature-chapter { min-height: max(250px,34svh); display: flex; flex-direction: column; justify-content: center; padding-block: 22px 28px; border-top: 1px solid var(--line); }
+  .signature-chapter { min-height: max(310px,42svh); display: flex; flex-direction: column; justify-content: center; padding-block: 22px 28px; border-top: 1px solid var(--line); }
   .signature-number { margin-bottom: 2px; font-size: 8px; }
   .signature-chapter h3 { font-size: clamp(26px,7vw,40px); }
   .signature-chapter p { margin: 5px 0 10px; font-size: 10px; }
@@ -794,6 +801,13 @@ html[dir="rtl"] .category-hero-gradient { background: linear-gradient(270deg,#11
   .signature-progress { margin-block: 10px 7px; }
   .signature-progress button { width: 44px; font-size: 7px; }
   .signature-copy > .text-link { font-size: 9px; }.signature-copy > .text-link .text-link-arrow { width: 22px; height: 22px; }
+  .signature-story-mobile .signature-pin { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; }
+  .signature-story-mobile .signature-art { flex: 0 0 clamp(230px,42svh,360px); }
+  .signature-story-mobile .signature-copy { display: flex; flex: 1; flex-direction: column; min-height: 0; padding-block: 5px 7px; }
+  .signature-story-mobile .signature-copy-intro { flex: none; margin-bottom: 5px; }
+  .signature-story-mobile .signature-chapters { position: relative; display: block; flex: 1; min-height: 0; }
+  .signature-story-mobile .signature-chapter { min-height: 0; padding-block: 8px; border-top: 1px solid var(--line); }
+  .signature-story-mobile .signature-progress { flex: none; margin-block: 7px 3px; }
   .campaign-grid { grid-template-columns: 1fr; gap: 8px; }
   .campaign-panel { min-height: 470px; }
   .campaign-content { inset-inline-start: 18px; bottom: 24px; }

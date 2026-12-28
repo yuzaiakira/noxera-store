@@ -3,14 +3,16 @@ import { ArrowDown, ArrowUpLeft, ArrowUpRight, AudioLines, Camera, CircleArrowOu
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
 import { categories, products } from '../data/catalog'
 import { asset } from '../assets'
 import { brandName, formatPrice, productName, t } from '../i18n'
 import { motionTokens } from '../motion'
 import { useStore } from '../store'
 import { DirectionArrow, ProductGrid, SectionHeading } from '../components/ui'
+import { PhoneModel3D, type PhonePose } from '../components/PhoneModel3D'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const featured = products.find((product) => product.id === 'iphone-16-pro')!
 
@@ -18,6 +20,7 @@ export function HomePage() {
   const language = useStore((s) => s.language)
   const homeRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef<HTMLElement>(null)
+  const storyPoseRef = useRef<PhonePose>({ rotationX: 0.015, rotationY: 0, rotationZ: 0, x: 0, y: 0, scale: 1, cameraX: 0, cameraY: 0.06, cameraZ: 5, targetY: 0.02 })
   const [newsletterEmail, setNewsletterEmail] = useState('')
   const [newsletterDone, setNewsletterDone] = useState(false)
   const steps = language === 'fa' ? [
@@ -32,28 +35,10 @@ export function HomePage() {
 
   useEffect(() => {
     const root = homeRef.current
-    const story = storyRef.current
-    if (!root || !story) return
+    if (!root) return
     root.dataset.motionReady = 'true'
 
     const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)
-    const chapters = [...story.querySelectorAll<HTMLElement>('[data-story-step]')]
-    const progressButtons = [...story.querySelectorAll<HTMLButtonElement>('[data-story-target]')]
-    let activeChapter = -1
-    const setActiveChapter = (index: number) => {
-      if (index === activeChapter) return
-      activeChapter = index
-      story.dataset.currentStep = String(index)
-      chapters.forEach((chapter, chapterIndex) => chapter.setAttribute('aria-hidden', String(chapterIndex !== index && story.classList.contains('signature-story-desktop'))))
-      progressButtons.forEach((button, buttonIndex) => {
-        button.classList.toggle('active', buttonIndex === index)
-        if (buttonIndex === index) button.setAttribute('aria-current', 'step')
-        else button.removeAttribute('aria-current')
-      })
-      const count = story.querySelector<HTMLElement>('.signature-art-count')
-      if (count) count.textContent = `0${index + 1} / 03`
-    }
-
     const mm = gsap.matchMedia()
     mm.add({
       desktop: '(min-width: 960px) and (hover: hover) and (pointer: fine)',
@@ -71,33 +56,14 @@ export function HomePage() {
       const heroBottom = find<HTMLElement>('.hero-bottom')
       const categoryGrid = find<HTMLElement>('.category-feature-grid')
       const categoryCards = [...root.querySelectorAll<HTMLElement>('.category-feature')]
-      const pin = story.querySelector<HTMLElement>('.signature-pin')
-      const device = story.querySelector<HTMLElement>('.signature-device')
-      const glow = story.querySelector<HTMLElement>('.signature-glow')
-      const orbit = story.querySelector<HTMLElement>('.signature-orbit')
       const campaign = find<HTMLElement>('.campaign-grid')
       const campaignImage = campaign?.querySelector<HTMLElement>('.campaign-main img')
       const campaignCopy = campaign?.querySelector<HTMLElement>('.campaign-content')
       const campaignTiles = campaign ? [...campaign.querySelectorAll<HTMLElement>('.campaign-tile')] : []
       const journal = find<HTMLElement>('.journal-grid')
 
-      chapters.forEach((chapter) => chapter.setAttribute('aria-hidden', 'false'))
-      setActiveChapter(0)
-      let chapterObserver: IntersectionObserver | undefined
-      if (!desktop) {
-        const intersecting = new Map<HTMLElement, boolean>()
-        chapterObserver = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => intersecting.set(entry.target as HTMLElement, entry.isIntersecting))
-          const center = window.innerHeight / 2
-          const nearest = chapters
-            .filter((chapter) => intersecting.get(chapter))
-            .sort((a, b) => Math.abs(a.getBoundingClientRect().top + a.offsetHeight / 2 - center) - Math.abs(b.getBoundingClientRect().top + b.offsetHeight / 2 - center))[0]
-          if (nearest) setActiveChapter(Number(nearest.dataset.storyStep))
-        }, { rootMargin: '-38% 0px -38% 0px' })
-        chapters.forEach((chapter) => chapterObserver?.observe(chapter))
-      }
       if (reduceMotion) {
-        return () => chapterObserver?.disconnect()
+        return
       }
 
       const intro = gsap.timeline()
@@ -122,73 +88,6 @@ export function HomePage() {
           y: 0, autoAlpha: 1, duration: motionTokens.duration.reveal, stagger: motionTokens.stagger.editorial,
           ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
           scrollTrigger: { trigger: categoryGrid, start: 'top 78%', once: true },
-        })
-      }
-
-      if (desktop && pin && device && glow && orbit && chapters.length) {
-        const firstChapter = chapters[0]!
-        const secondChapter = chapters[1]
-        const thirdChapter = chapters[2]
-        story.classList.add('signature-story-desktop')
-        activeChapter = -1
-        setActiveChapter(0)
-        gsap.set(chapters, { autoAlpha: 0, y: 22 })
-        gsap.set(firstChapter, { autoAlpha: 1, y: 0 })
-        let current = 0
-        const storyTimeline = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: story,
-            pin,
-            start: 'top top',
-            end: () => `+=${Math.round(window.innerHeight * 2.35)}`,
-            scrub: motionTokens.duration.scrub,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (trigger) => {
-              const next = Math.min(chapters.length - 1, Math.floor(trigger.progress * chapters.length))
-              if (next !== current) {
-                current = next
-                setActiveChapter(next)
-              }
-            },
-          },
-        })
-        storyTimeline.addLabel('chapter-0', 0)
-        storyTimeline.to(device, { rotationY: -13, rotationX: 3, rotation: -2, scale: 0.91, xPercent: 3, duration: 0.78 }, 0.08)
-        storyTimeline.to(glow, { scale: 1.22, xPercent: 13, yPercent: -8, opacity: 0.31, duration: 0.8 }, 0.08)
-        storyTimeline.to(orbit, { rotation: 18, scale: 1.04, duration: 0.8 }, 0.08)
-        storyTimeline.to(firstChapter, { autoAlpha: 0, y: -16, duration: 0.28, ease: motionTokens.ease.settle }, 0.76)
-        if (secondChapter) storyTimeline.fromTo(secondChapter, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: motionTokens.ease.editorial, immediateRender: false }, 0.9)
-        storyTimeline.addLabel('chapter-1', 1)
-        storyTimeline.to(device, { rotationY: 10, rotationX: -2, rotation: 2, scale: 0.94, xPercent: -3, duration: 0.82 }, 1.02)
-        storyTimeline.to(glow, { scale: 1.42, xPercent: -12, yPercent: 8, opacity: 0.22, duration: 0.82 }, 1.02)
-        storyTimeline.to(orbit, { rotation: 43, scale: 0.96, duration: 0.82 }, 1.02)
-        if (secondChapter) storyTimeline.to(secondChapter, { autoAlpha: 0, y: -16, duration: 0.28, ease: motionTokens.ease.settle }, 1.77)
-        if (thirdChapter) storyTimeline.fromTo(thirdChapter, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: motionTokens.ease.editorial, immediateRender: false }, 1.91)
-        storyTimeline.addLabel('chapter-2', 2)
-        storyTimeline.to(device, { rotationY: 0, rotationX: 0, rotation: 0, scale: 1.01, xPercent: 0, duration: 0.76 }, 2.04)
-        storyTimeline.to(glow, { scale: 1.12, xPercent: 0, yPercent: 0, opacity: 0.42, duration: 0.76 }, 2.04)
-        storyTimeline.to(orbit, { rotation: 60, scale: 1.02, duration: 0.76 }, 2.04)
-      } else {
-        if (device) gsap.fromTo(device, { scale: 0.97, rotation: -1 }, {
-          scale: 1, rotation: 0, ease: 'none',
-          scrollTrigger: { trigger: story, start: 'top 88%', end: 'top 28%', scrub: 0.4 },
-        })
-        chapters.forEach((chapter) => {
-          const chapterReveal = gsap.timeline({
-            scrollTrigger: {
-              trigger: chapter,
-              start: 'top 82%',
-              toggleActions: 'play none none none',
-            },
-          })
-          chapterReveal.fromTo(chapter, { y: 15, autoAlpha: 0 }, {
-            y: 0, autoAlpha: 1, duration: 0.38, ease: motionTokens.ease.settle,
-          }).fromTo(chapter.children, { y: 10, autoAlpha: 0 }, {
-            y: 0, autoAlpha: 1, duration: 0.38, stagger: 0.055,
-            ease: motionTokens.ease.editorial, clearProps: 'transform,visibility',
-          }, 0.07)
         })
       }
 
@@ -217,10 +116,7 @@ export function HomePage() {
           clearProps: 'transform,visibility', scrollTrigger: { trigger: journal, start: 'top 82%', once: true },
         })
       }
-      return () => {
-        chapterObserver?.disconnect()
-        if (story.classList.contains('signature-story-desktop')) story.classList.remove('signature-story-desktop')
-      }
+      return
     }, root)
 
     let active = true
@@ -233,6 +129,155 @@ export function HomePage() {
       mm.revert()
     }
   }, [language])
+
+  useGSAP(() => {
+    const story = storyRef.current
+    if (!story) return
+
+    const chapters = [...story.querySelectorAll<HTMLElement>('[data-story-step]')]
+    const progressButtons = [...story.querySelectorAll<HTMLButtonElement>('[data-story-target]')]
+    const count = story.querySelector<HTMLElement>('.signature-art-count')
+    const glow = story.querySelector<HTMLElement>('.signature-glow')
+    const pin = story.querySelector<HTMLElement>('.signature-pin')
+    const pose = storyPoseRef.current
+    const edges = [0, 0.28, 0.65, 1]
+    let activeChapter = -1
+
+    const setActiveChapter = (index: number, pinned: boolean) => {
+      if (index === activeChapter) return
+      activeChapter = index
+      story.dataset.currentStep = String(index)
+      chapters.forEach((chapter, chapterIndex) => {
+        chapter.setAttribute('aria-hidden', String(pinned && chapterIndex !== index))
+        chapter.classList.toggle('is-current', chapterIndex === index)
+      })
+      progressButtons.forEach((button, buttonIndex) => {
+        button.classList.toggle('active', buttonIndex === index)
+        if (buttonIndex === index) button.setAttribute('aria-current', 'step')
+        else button.removeAttribute('aria-current')
+      })
+      if (count) count.textContent = `0${index + 1} / 03`
+    }
+
+    const mm = gsap.matchMedia()
+    mm.add({
+      desktop: '(min-width: 960px) and (hover: hover) and (pointer: fine)',
+      touch: '(max-width: 959px) or (pointer: coarse)',
+      tall: '(min-height: 560px)',
+      reduceMotion: '(prefers-reduced-motion: reduce)',
+    }, ({ conditions }) => {
+      const { desktop, touch, tall, reduceMotion } = conditions as { desktop: boolean; touch: boolean; tall: boolean; reduceMotion: boolean }
+      const pinnedDesktop = desktop && !reduceMotion
+      const pinnedMobile = touch && tall && !desktop && !reduceMotion
+      const pinnedStory = pinnedDesktop || pinnedMobile
+      story.classList.toggle('signature-story-desktop', pinnedDesktop)
+      story.classList.toggle('signature-story-mobile', pinnedMobile)
+      chapters.forEach((chapter) => chapter.setAttribute('aria-hidden', 'false'))
+      progressButtons.forEach((button) => button.style.setProperty('--stage-progress', '0%'))
+      setActiveChapter(0, pinnedStory)
+
+      Object.assign(pose, {
+        rotationX: 0.015, rotationY: 0, rotationZ: 0,
+        x: 0, y: 0, scale: 1,
+        cameraX: 0, cameraY: 0.06, cameraZ: 5, targetY: 0.02,
+      } satisfies PhonePose)
+
+      if (reduceMotion || chapters.length < 3) {
+        const observer = new IntersectionObserver((entries) => {
+          const center = window.innerHeight / 2
+          const nearest = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => Math.abs(a.boundingClientRect.top + a.boundingClientRect.height / 2 - center) - Math.abs(b.boundingClientRect.top + b.boundingClientRect.height / 2 - center))[0]
+          const target = nearest?.target as HTMLElement | undefined
+          if (target) setActiveChapter(Number(target.dataset.storyStep), false)
+        }, { rootMargin: '-34% 0px -34% 0px' })
+        chapters.forEach((chapter) => observer.observe(chapter))
+        return () => {
+          observer.disconnect()
+          story.classList.remove('signature-story-desktop')
+          story.classList.remove('signature-story-mobile')
+        }
+      }
+
+      if (pinnedStory) {
+        gsap.set(chapters, { autoAlpha: 0, y: 18 })
+        gsap.set(chapters[0]!, { autoAlpha: 1, y: 0 })
+      }
+      if (glow) gsap.set(glow, { xPercent: 0, yPercent: 0, scale: 1, opacity: 0.35 })
+
+      const updateProgress = (progress: number) => {
+        const active = progress < edges[1]! ? 0 : progress < edges[2]! ? 1 : 2
+        setActiveChapter(active, pinnedStory)
+        progressButtons.forEach((button, index) => {
+          const localProgress = gsap.utils.clamp(0, 1, (progress - edges[index]!) / (edges[index + 1]! - edges[index]!))
+          button.style.setProperty('--stage-progress', `${localProgress * 100}%`)
+        })
+      }
+
+      const storyTimeline = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          id: 'iphone-signature-story',
+          trigger: story,
+          pin: pinnedStory ? pin : false,
+          start: 'top top',
+          end: () => pinnedDesktop ? `+=${Math.round(window.innerHeight * 3)}` : pinnedMobile ? `+=${Math.round(window.innerHeight * 2.1)}` : 'bottom 60%',
+          scrub: pinnedDesktop ? 0.9 : pinnedMobile ? 0.78 : 0.72,
+          anticipatePin: pinnedStory ? 1 : 0,
+          invalidateOnRefresh: true,
+          onUpdate: (trigger) => updateProgress(trigger.progress),
+        },
+      })
+
+      storyTimeline.addLabel('design', 0)
+      storyTimeline.to(pose, {
+        rotationX: 0.035, rotationY: 0.16, rotationZ: -0.012,
+        x: -0.025, y: 0.025, scale: 1.035,
+        cameraX: -0.045, cameraY: 0.08, cameraZ: 4.9, targetY: 0.03,
+        duration: 0.9,
+      }, 0)
+      if (glow) storyTimeline.to(glow, { scale: 1.12, xPercent: 8, yPercent: -3, opacity: 0.3, duration: 0.9 }, 0)
+
+      storyTimeline.addLabel('camera', 0.9)
+      storyTimeline.to(pose, {
+        rotationX: -0.025, rotationY: 2.35, rotationZ: 0.018,
+        x: 0.035, y: 0, scale: 1.02,
+        cameraX: -0.08, cameraY: 0.06, cameraZ: 4.72, targetY: 0.08,
+        duration: 1.14,
+      }, 0.9)
+      if (glow) storyTimeline.to(glow, { scale: 1.24, xPercent: -6, yPercent: 5, opacity: 0.24, duration: 1.14 }, 0.9)
+
+      storyTimeline.addLabel('performance', 2.04)
+      storyTimeline.to(pose, {
+        rotationX: 0, rotationY: Math.PI, rotationZ: -0.01,
+        x: 0.015, y: 0.02, scale: 1.075,
+        cameraX: 0.025, cameraY: 0.2, cameraZ: 4.28, targetY: 0.43,
+        duration: 0.96,
+      }, 2.04)
+      if (glow) storyTimeline.to(glow, { scale: 1.08, xPercent: 1, yPercent: -7, opacity: 0.36, duration: 0.96 }, 2.04)
+
+      if (pinnedStory && chapters.length >= 3) {
+        storyTimeline.to(chapters[0]!, { autoAlpha: 0, y: -14, duration: 0.2, ease: 'power2.inOut' }, 0.82)
+        storyTimeline.fromTo(chapters[1]!, { autoAlpha: 0, y: 17 }, { autoAlpha: 1, y: 0, duration: 0.24, ease: 'power2.inOut', immediateRender: false }, 0.84)
+        storyTimeline.to(chapters[1]!, { autoAlpha: 0, y: -14, duration: 0.2, ease: 'power2.inOut' }, 1.92)
+        storyTimeline.fromTo(chapters[2]!, { autoAlpha: 0, y: 17 }, { autoAlpha: 1, y: 0, duration: 0.24, ease: 'power2.inOut', immediateRender: false }, 1.94)
+      }
+
+      updateProgress(ScrollTrigger.getById('iphone-signature-story')?.progress ?? 0)
+      return () => {
+        story.classList.remove('signature-story-desktop')
+        story.classList.remove('signature-story-mobile')
+        progressButtons.forEach((button) => button.style.removeProperty('--stage-progress'))
+        chapters.forEach((chapter) => {
+          chapter.setAttribute('aria-hidden', 'false')
+          chapter.classList.remove('is-current')
+        })
+        delete story.dataset.currentStep
+      }
+    })
+
+    return () => mm.revert()
+  }, { scope: storyRef, dependencies: [language], revertOnUpdate: true })
 
   const arrivals = products.filter((product) => product.fresh || product.bestseller).slice(0, 8)
   return <div className="home-page" ref={homeRef}>
@@ -263,8 +308,7 @@ export function HomePage() {
       <div className="signature-pin page-gutter">
         <div className="signature-art">
           <div className="signature-glow" />
-          <div className="signature-orbit" aria-hidden="true"><span /><span /></div>
-          <img className="signature-device" src={featured.image} alt={productName(language, featured)} loading="lazy" />
+          <PhoneModel3D poseRef={storyPoseRef} fallbackSrc={featured.image} alt={productName(language, featured)} />
           <div className="signature-art-label"><span>NOXERA / OBJECT STUDY</span><span className="signature-art-count">01 / 03</span></div>
         </div>
         <div className="signature-copy">
@@ -284,11 +328,12 @@ export function HomePage() {
                 const chapter = section?.querySelector<HTMLElement>(`[data-story-step="${chapterIndex}"]`)
                 if (!section || !chapter) return
                 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                const desktop = window.matchMedia('(min-width: 960px) and (hover: hover) and (pointer: fine)').matches
-                if (desktop && !reduceMotion) {
-                  const start = window.scrollY + section.getBoundingClientRect().top
-                  window.scrollTo({ top: start + window.innerHeight * 2.35 * chapterIndex / (steps.length - 1), behavior: 'smooth' })
-                } else chapter.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'center' })
+                const trigger = ScrollTrigger.getById('iphone-signature-story')
+                const targets = [0.16, 0.6, 0.84]
+                if (trigger) {
+                  const targetProgress = targets[chapterIndex] ?? 0.5
+                  window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * targetProgress, behavior: reduceMotion ? 'auto' : 'smooth' })
+                } else chapter.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })
               }} aria-label={`0${index + 1} — ${language === 'fa' ? 'فصل' : 'Chapter'} ${index + 1}`}><span>0{index + 1}</span></button>)}
           </div>
           <Link className="text-link" to={`/product/${featured.id}`}>{t(language, 'details')}<DirectionArrow lang={language} /></Link>

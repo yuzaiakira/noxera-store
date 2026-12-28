@@ -140,15 +140,14 @@ test('mobile stays in native flow and reduced motion leaves story content readab
   const story = mobile.locator('.signature-story')
   await expect(story).not.toHaveClass(/signature-story-desktop/)
   const mobileSamples: Array<{ chapter: number; scrollY: number; activeStep: string | null }> = []
-  const chapters = story.locator('[data-story-step]')
   await mobile.evaluate(() => {
     window.__motionReviewPerf.measuring = true
     window.__motionReviewPerf.startedAt = performance.now()
   })
-  for (let index = 0; index < await chapters.count(); index += 1) {
-    const chapter = chapters.nth(index)
-    await chapter.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await mobile.waitForTimeout(240)
+  const storyTop = await story.evaluate((element) => window.scrollY + element.getBoundingClientRect().top)
+  for (const [index, progress] of [0.12, 0.47, 0.84].entries()) {
+    await mobile.evaluate(({ top, targetProgress }) => window.scrollTo({ top: top + window.innerHeight * 2.1 * targetProgress, behavior: 'instant' }), { top: storyTop, targetProgress: progress })
+    await mobile.waitForTimeout(300)
     mobileSamples.push({ chapter: index, scrollY: await mobile.evaluate(() => window.scrollY), activeStep: await story.getAttribute('data-current-step') })
     await mobile.screenshot({ path: join(reviewDir, `mobile-story-${index + 1}.png`) })
   }
