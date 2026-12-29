@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { ArrowDownUp, Check, ChevronDown, Heart, Minus, Plus, Scale, SlidersHorizontal, Star, Trash2, Truck, X } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -8,6 +8,66 @@ import { brandName, description, formatPrice, normalizeDigits, productName, t } 
 import { useStore } from '../store'
 import type { Product } from '../types'
 import { Breadcrumb, Button, DirectionArrow, EmptyState, PageHeading, ProductGrid, SectionHeading, notify } from '../components/ui'
+
+function SortSelect({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const listId = useId()
+  const current = options.find((option) => option.value === value) ?? options[0]
+
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return <div className={`sort-select${open ? ' is-open' : ''}`} ref={rootRef}>
+    <button
+      type="button"
+      className="sort-select-trigger"
+      aria-label={label}
+      aria-haspopup="listbox"
+      aria-expanded={open}
+      aria-controls={listId}
+      onClick={() => setOpen((value) => !value)}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          setOpen(true)
+        }
+      }}
+    >
+      <ArrowDownUp size={15} />
+      <span>{current?.label}</span>
+      <ChevronDown size={13} />
+    </button>
+    {open && <ul className="sort-select-menu" id={listId} role="listbox" aria-label={label}>
+      {options.map((option) => (
+        <li key={option.value} role="presentation">
+          <button
+            type="button"
+            role="option"
+            aria-selected={option.value === value}
+            onClick={() => { onChange(option.value); setOpen(false) }}
+          >
+            {option.label}
+            {option.value === value && <Check size={13} />}
+          </button>
+        </li>
+      ))}
+    </ul>}
+  </div>
+}
 
 export function ProductsPage({ mode = 'all' }: { mode?: 'all' | 'offers' | 'new' }) {
   const language = useStore((s) => s.language)
@@ -32,11 +92,14 @@ export function ProductsPage({ mode = 'all' }: { mode?: 'all' | 'offers' | 'new'
   const headingCopy = mode === 'offers' ? (language === 'fa' ? 'انتخاب‌هایی با قیمتی بهتر، برای فرصتی کوتاه.' : 'Thoughtful choices at a more considered price, for a little while.') : mode === 'new' ? (language === 'fa' ? 'تازه‌ترین فناوری‌هایی که ارزش یک نگاه دقیق را دارند.' : 'The latest pieces, selected for a closer look.') : (language === 'fa' ? 'انتخابی سنجیده از فناوری‌های روز؛ برای کار، خانه و مسیر.' : 'A considered selection of technology for work, home and the everyday in between.')
   const toggleBrand = (brand: string) => setBrands((list) => list.includes(brand) ? list.filter((b) => b !== brand) : [...list, brand])
   const reset = () => { setBrands([]); setMaxPrice(240000000); setAvailableOnly(false); setSort('featured') }
+  const sortOptions = language === 'fa'
+    ? [{ value: 'featured', label: 'پیشنهاد نُکسرا' }, { value: 'newest', label: 'تازه‌ترین' }, { value: 'price-asc', label: 'قیمت: کم به زیاد' }, { value: 'price-desc', label: 'قیمت: زیاد به کم' }, { value: 'rating', label: 'بالاترین امتیاز' }]
+    : [{ value: 'featured', label: 'Noxera selection' }, { value: 'newest', label: 'Newest' }, { value: 'price-asc', label: 'Price: low to high' }, { value: 'price-desc', label: 'Price: high to low' }, { value: 'rating', label: 'Top rated' }]
   return <div className="shop-page page-gutter">
     <Breadcrumb items={[{ label: title }]} />
     <PageHeading eyebrow={mode === 'offers' ? 'A BETTER MOMENT' : mode === 'new' ? 'JUST ARRIVED' : 'THE NOXERA COLLECTION'} title={title} description={headingCopy} action={<span className="catalog-count">{filtered.length.toLocaleString(language === 'fa' ? 'fa-IR' : 'en-US')} {language === 'fa' ? 'محصول' : 'pieces'}</span>} />
     {mode === 'all' && !query && <div className="category-chips">{categories.map((category) => <Link key={category.id} to={`/category/${category.id}`}><span>{language === 'fa' ? category.fa : category.en}</span><span>↗</span></Link>)}</div>}
-    <div className="catalog-toolbar"><button className="filter-trigger" onClick={() => setFilterOpen(true)}><SlidersHorizontal size={16} />{t(language, 'filter')}<span>{brands.length + Number(availableOnly) + Number(maxPrice < 240000000) || ''}</span></button><div className="catalog-toolbar-right"><span>{language === 'fa' ? 'نمایش' : 'Showing'} {filtered.length} {language === 'fa' ? 'نتیجه' : 'results'}</span><label><ArrowDownUp size={15} /><select value={sort} onChange={(e) => setSort(e.target.value)} aria-label={t(language, 'sort')}><option value="featured">{language === 'fa' ? 'پیشنهاد نُکسرا' : 'Noxera selection'}</option><option value="newest">{language === 'fa' ? 'تازه‌ترین' : 'Newest'}</option><option value="price-asc">{language === 'fa' ? 'قیمت: کم به زیاد' : 'Price: low to high'}</option><option value="price-desc">{language === 'fa' ? 'قیمت: زیاد به کم' : 'Price: high to low'}</option><option value="rating">{language === 'fa' ? 'بالاترین امتیاز' : 'Top rated'}</option></select><ChevronDown size={13} /></label></div></div>
+    <div className="catalog-toolbar"><button className="filter-trigger" onClick={() => setFilterOpen(true)}><SlidersHorizontal size={16} />{t(language, 'filter')}<span>{brands.length + Number(availableOnly) + Number(maxPrice < 240000000) || ''}</span></button><div className="catalog-toolbar-right"><span>{language === 'fa' ? 'نمایش' : 'Showing'} {filtered.length} {language === 'fa' ? 'نتیجه' : 'results'}</span><SortSelect label={t(language, 'sort')} value={sort} options={sortOptions} onChange={setSort} /></div></div>
     <div className="catalog-layout"><aside className="filter-sidebar"><FilterPanel language={language} brands={allBrands} selectedBrands={brands} toggleBrand={toggleBrand} maxPrice={maxPrice} setMaxPrice={setMaxPrice} availableOnly={availableOnly} setAvailableOnly={setAvailableOnly} reset={reset} /></aside>
       {filtered.length ? <ProductGrid items={filtered} /> : <div className="catalog-no-results"><span className="eyebrow">NOXERA / SEARCH</span><h2>{t(language, 'noResults')}</h2><p>{language === 'fa' ? 'فیلترها را تغییر دهید یا دوباره جست‌وجو کنید.' : 'Try changing a filter or searching for something else.'}</p><Button variant="outline" onClick={reset}>{t(language, 'clear')}</Button></div>}
     </div>
@@ -56,9 +119,12 @@ export function CategoryPage() {
   if (!category) return <NotFoundShop />
   const list = productsForCategory(category.id)
   const sorted = sort === 'price' ? [...list].sort((a, b) => a.price - b.price) : list
+  const sortOptions = language === 'fa'
+    ? [{ value: 'featured', label: 'پیشنهاد نُکسرا' }, { value: 'price', label: 'قیمت: کم به زیاد' }]
+    : [{ value: 'featured', label: 'Noxera selection' }, { value: 'price', label: 'Price: low to high' }]
   return <div className="shop-page page-gutter"><Breadcrumb items={[{ label: t(language, 'categories'), to: '/products' }, { label: language === 'fa' ? category.fa : category.en }]} />
     <section className="category-hero"><img src={category.image} alt="" /><div className="category-hero-gradient" /><div><span className="eyebrow">NOXERA / {String(categories.indexOf(category) + 1).padStart(2, '0')}</span><h1>{language === 'fa' ? category.fa : category.en}</h1><p>{language === 'fa' ? category.descriptionFa : category.descriptionEn}</p><span className="category-count">{list.length} {language === 'fa' ? 'انتخاب' : 'considered pieces'}</span></div></section>
-    <div className="catalog-toolbar"><span>{language === 'fa' ? 'مجموعه‌ای از انتخاب‌های دقیق' : 'A collection of considered choices'}</span><label><ArrowDownUp size={15} /><select aria-label={t(language, 'sort')} value={sort} onChange={(e) => setSort(e.target.value)}><option value="featured">{language === 'fa' ? 'پیشنهاد نُکسرا' : 'Noxera selection'}</option><option value="price">{language === 'fa' ? 'قیمت: کم به زیاد' : 'Price: low to high'}</option></select><ChevronDown size={13} /></label></div>
+    <div className="catalog-toolbar"><span>{language === 'fa' ? 'مجموعه‌ای از انتخاب‌های دقیق' : 'A collection of considered choices'}</span><SortSelect label={t(language, 'sort')} value={sort} options={sortOptions} onChange={setSort} /></div>
     <ProductGrid items={sorted} />
   </div>
 }
