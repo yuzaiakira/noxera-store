@@ -319,13 +319,126 @@ function FaqPage() {
 
 function ShippingPage() {
   const language = useStore((s) => s.language)
-  const steps = language==='fa'?[
-    ['۱','ثبت درخواست','بعد از ثبت، خلاصه سفارش نمایشی در صفحه حساب قابل مشاهده است.'],
-    ['۲','آماده‌سازی','زمان آماده‌سازی محصولات در تجربه واقعی، با توجه به موجودی اعلام می‌شود.'],
-    ['۳','ارسال','ارسال نمونه در تهران ۱ تا ۲ و سایر شهرها ۲ تا ۴ روز کاری در نظر گرفته شده است.'],
-    ['۴','تحویل و بررسی','مهلت هفت‌روزه بازگشت از زمان تحویل کالا و با بسته‌بندی سالم آغاز می‌شود.'],
-  ] : [['01','Place a request','The demo order summary appears in your account after submission.'],['02','Preparation','Real preparation times would depend on verified stock.'],['03','Delivery','The sample estimate is 1–2 business days in Tehran and 2–4 elsewhere.'],['04','Review and return','The sample seven-day return window begins on delivery, with original packaging.']]
-  return <div className="info-page page-gutter"><Breadcrumb items={[{label:t(language,'shippingInfo')}]} /><PageHeading eyebrow="DELIVERY / RETURNS" title={language==='fa'?'از انتخاب تا رسیدن.' :'From selection to your door.'} description={language==='fa'?'مسیر سفارش و شرایط نمونه ارسال و بازگشت، بدون متن‌های ریز و غافلگیری.':'A clear look at the sample delivery and return flow, without surprises in the fine print.'} /><div className="shipping-intro"><div><Truck/><span><b>{language==='fa'?'ارسال استاندارد':'Standard delivery'}</b><small>{language==='fa'?'تهران: ۱–۲ روز کاری · سایر شهرها: ۲–۴ روز کاری':'Tehran: 1–2 business days · Other cities: 2–4 business days'}</small></span></div><div><PackageCheck/><span><b>{language==='fa'?'ارسال رایگان':'Complimentary delivery'}</b><small>{language==='fa'?'برای سفارش‌های بالای ۳۰ میلیون تومان':'On sample orders over 30M toman'}</small></span></div><div><ShieldCheck/><span><b>{language==='fa'?'بازگشت تا ۷ روز':'Seven-day returns'}</b><small>{language==='fa'?'با شرایط و بسته‌بندی سالم':'When conditions and packaging are met'}</small></span></div></div><section className="shipping-timeline"><span className="eyebrow">THE JOURNEY / 01 — 04</span>{steps.map(([n,title,copy])=><div key={n}><span>{n}</span><div><h2>{title}</h2><p>{copy}</p></div><span className="shipping-line" /></div>)}</section><div className="shipping-terms"><div><span className="eyebrow">RETURN CONDITIONS</span><h2>{language==='fa'?'بازگشت، با آسودگی.':'Returns, with clarity.'}</h2></div><ul>{(language==='fa'?['درخواست بازگشت باید تا هفت روز پس از تحویل ثبت شود.','کالا، جعبه و لوازم همراه سالم و کامل باشند.','کالاهای مصرفی، فعال‌شده یا آسیب‌دیده مشمول بازگشت نیستند.','بررسی و بازپرداخت در تجربه واقعی پس از تأیید وضعیت کالا انجام می‌شود.']:['Submit a return request within seven days of delivery.','Keep the product, box and included items complete and in good condition.','Activated, consumable or damaged items are not eligible.','In a real service, inspection and refund follow approval of the returned item.']).map((line)=><li key={line}><Check size={14}/>{line}</li>)}</ul></div><div className="shipping-demo-note">{language==='fa'?'یادآوری: شرایط بالا برای توضیح تجربه طراحی‌شده‌اند. این نسخه نمایشی، ارسال، رهگیری یا بازپرداخت واقعی انجام نمی‌دهد.':'Note: These terms describe the intended experience. This demo does not arrange real delivery, tracking or refunds.'}</div><div className="info-bottom-link"><span>{language==='fa'?'پرسش دیگری دارید؟':'Have another question?'}</span><TextLink to="/faq">{t(language,'faq')}</TextLink></div></div>
+  const pageRef = useRef<HTMLDivElement>(null)
+  const fa = language === 'fa'
+  const highlights = fa ? [
+    { icon: Truck, index: '01', title: 'ارسال استاندارد', copy: 'تهران: ۱–۲ روز کاری · سایر شهرها: ۲–۴ روز کاری' },
+    { icon: PackageCheck, index: '02', title: 'ارسال رایگان', copy: 'برای سفارش‌های بالای ۳۰ میلیون تومان' },
+    { icon: ShieldCheck, index: '03', title: 'بازگشت تا ۷ روز', copy: 'با شرایط و بسته‌بندی سالم' },
+  ] : [
+    { icon: Truck, index: '01', title: 'Standard delivery', copy: 'Tehran: 1–2 business days · Other cities: 2–4 business days' },
+    { icon: PackageCheck, index: '02', title: 'Complimentary delivery', copy: 'On sample orders over 30M toman' },
+    { icon: ShieldCheck, index: '03', title: 'Seven-day returns', copy: 'When conditions and packaging are met' },
+  ]
+  const steps = fa ? [
+    ['01', 'ثبت درخواست', 'بعد از ثبت، خلاصه سفارش نمایشی در صفحه حساب قابل مشاهده است.'],
+    ['02', 'آماده‌سازی', 'زمان آماده‌سازی محصولات در تجربه واقعی، با توجه به موجودی اعلام می‌شود.'],
+    ['03', 'ارسال', 'ارسال نمونه در تهران ۱ تا ۲ و سایر شهرها ۲ تا ۴ روز کاری در نظر گرفته شده است.'],
+    ['04', 'تحویل و بررسی', 'مهلت هفت‌روزه بازگشت از زمان تحویل کالا و با بسته‌بندی سالم آغاز می‌شود.'],
+  ] : [
+    ['01', 'Place a request', 'The demo order summary appears in your account after submission.'],
+    ['02', 'Preparation', 'Real preparation times would depend on verified stock.'],
+    ['03', 'Delivery', 'The sample estimate is 1–2 business days in Tehran and 2–4 elsewhere.'],
+    ['04', 'Review and return', 'The sample seven-day return window begins on delivery, with original packaging.'],
+  ]
+  const terms = fa
+    ? ['درخواست بازگشت باید تا هفت روز پس از تحویل ثبت شود.', 'کالا، جعبه و لوازم همراه سالم و کامل باشند.', 'کالاهای مصرفی، فعال‌شده یا آسیب‌دیده مشمول بازگشت نیستند.', 'بررسی و بازپرداخت در تجربه واقعی پس از تأیید وضعیت کالا انجام می‌شود.']
+    : ['Submit a return request within seven days of delivery.', 'Keep the product, box and included items complete and in good condition.', 'Activated, consumable or damaged items are not eligible.', 'In a real service, inspection and refund follow approval of the returned item.']
+
+  useGSAP(() => {
+    const root = pageRef.current
+    if (!root) return
+    const mm = gsap.matchMedia()
+    mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, ({ conditions }) => {
+      const { reduceMotion } = conditions as { reduceMotion: boolean }
+      if (reduceMotion) return
+      const intro = gsap.timeline({ defaults: { ease: motionTokens.ease.editorial } })
+      intro.from('.shipping-hero-frame span', { autoAlpha: 0, duration: 0.45, stagger: 0.05, ease: motionTokens.ease.soft }, 0)
+      intro.from('.shipping-hero .eyebrow, .shipping-hero h1, .shipping-hero p, .shipping-hero-meta > *', {
+        y: 18, autoAlpha: 0, duration: 0.7, stagger: motionTokens.stagger.editorial, ease: motionTokens.ease.settle,
+      }, 0.08)
+      intro.from('.shipping-intro > div, .shipping-timeline, .shipping-terms, .shipping-demo-note, .info-bottom-link', {
+        y: 22, autoAlpha: 0, duration: motionTokens.duration.reveal, stagger: 0.07, ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
+      }, 0.22)
+    }, root)
+    return () => mm.revert()
+  }, { scope: pageRef, dependencies: [language], revertOnUpdate: true })
+
+  return (
+    <div className="info-page shipping-page page-gutter" ref={pageRef}>
+      <Breadcrumb items={[{ label: t(language, 'shippingInfo') }]} />
+
+      <section className="shipping-hero" aria-labelledby="shipping-hero-title">
+        <div className="shipping-hero-frame" aria-hidden="true"><span /><span /><span /><span /></div>
+        <span className="eyebrow">DELIVERY / RETURNS</span>
+        <h1 id="shipping-hero-title">{fa ? 'از انتخاب تا رسیدن.' : 'From selection to your door.'}</h1>
+        <p>{fa ? 'مسیر سفارش و شرایط نمونه ارسال و بازگشت، بدون متن‌های ریز و غافلگیری.' : 'A clear look at the sample delivery and return flow, without surprises in the fine print.'}</p>
+        <div className="shipping-hero-meta">
+          <span>{fa ? 'تهران ۱–۲ روز کاری' : 'Tehran 1–2 business days'}</span>
+          <span>{fa ? 'ارسال رایگان بالای ۳۰ میلیون' : 'Free over 30M toman'}</span>
+          <span>{fa ? 'بازگشت تا ۷ روز' : 'Seven-day returns'}</span>
+        </div>
+      </section>
+
+      <div className="shipping-intro">
+        {highlights.map((item) => {
+          const Icon = item.icon
+          return (
+            <div key={item.index}>
+              <i><Icon size={18} /></i>
+              <span>
+                <small>{item.index}</small>
+                <b>{item.title}</b>
+                <em>{item.copy}</em>
+              </span>
+            </div>
+          )
+        })}
+      </div>
+
+      <section className="shipping-timeline">
+        <span className="eyebrow">THE JOURNEY / 01 — 04</span>
+        <h2>{fa ? 'چهار قدم تا رسیدن سفارش.' : 'Four steps to a finished order.'}</h2>
+        {steps.map(([n, title, copy]) => (
+          <div key={n}>
+            <span>{n}</span>
+            <div>
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </div>
+            <span className="shipping-line" />
+          </div>
+        ))}
+      </section>
+
+      <section className="shipping-terms">
+        <div>
+          <span className="eyebrow">RETURN CONDITIONS</span>
+          <h2>{fa ? 'بازگشت، با آسودگی.' : 'Returns, with clarity.'}</h2>
+          <p>{fa ? 'شرایط نمونه بازگشت کوتاه و مشخص است تا قبل از انتخاب، تصویر روشنی داشته باشید.' : 'The sample return terms stay short and specific, so the choice feels clear before you buy.'}</p>
+        </div>
+        <ul>
+          {terms.map((line, index) => (
+            <li key={line}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <Check size={16} />
+              {line}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="shipping-demo-note">
+        <MessageCircle size={18} />
+        <p>{fa ? 'یادآوری: شرایط بالا برای توضیح تجربه طراحی‌شده‌اند. این نسخه نمایشی، ارسال، رهگیری یا بازپرداخت واقعی انجام نمی‌دهد.' : 'Note: These terms describe the intended experience. This demo does not arrange real delivery, tracking or refunds.'}</p>
+      </div>
+
+      <div className="info-bottom-link">
+        <span>{fa ? 'پرسش دیگری دارید؟' : 'Have another question?'}</span>
+        <TextLink to="/faq">{t(language, 'faq')}</TextLink>
+      </div>
+    </div>
+  )
 }
 
 function DocumentPage({type}:{type:'terms'|'privacy'}) {
