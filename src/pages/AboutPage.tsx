@@ -55,6 +55,7 @@ export function AboutPage() {
   const notes = fa
     ? ['انتخاب آگاهانه', 'مشخصات خوانا', 'قیمت روشن', 'طراحی آرام', 'بدون شلوغی اضافه', 'همراهی محترمانه']
     : ['Considered choice', 'Readable specs', 'Clear pricing', 'Quiet design', 'No extra noise', 'Respectful support']
+  const loopedNotes = Array.from({ length: 12 }, () => notes).flat()
 
   useGSAP(() => {
     const root = pageRef.current
@@ -135,7 +136,8 @@ export function AboutPage() {
 
       const notesTrack = root.querySelector<HTMLElement>('.about-notes-track')
       if (notesTrack) {
-        gsap.to(notesTrack, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 })
+        const loopWidth = notesTrack.scrollWidth / 2
+        gsap.to(notesTrack, { xPercent: -50, duration: Math.max(24, loopWidth / 36), ease: 'none', repeat: -1 })
       }
 
       return () => {
@@ -239,7 +241,7 @@ export function AboutPage() {
 
       <div className="about-notes" aria-hidden="true">
         <div className="about-notes-track">
-          {[...notes, ...notes].map((note, index) => <span key={`${note}-${index}`}>{note}</span>)}
+          {loopedNotes.map((note, index) => <span key={`${note}-${index}`}>{note}</span>)}
         </div>
       </div>
 

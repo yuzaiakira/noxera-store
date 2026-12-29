@@ -130,7 +130,10 @@ export function HomePage() {
         })
       })
 
-      if (notesTrack) gsap.to(notesTrack, { xPercent: -50, duration: 30, ease: 'none', repeat: -1 })
+      if (notesTrack) {
+        const loopWidth = notesTrack.scrollWidth / 2
+        gsap.to(notesTrack, { xPercent: -50, duration: Math.max(24, loopWidth / 36), ease: 'none', repeat: -1 })
+      }
 
       headings.forEach((heading) => {
         gsap.fromTo(heading, { y: 28, autoAlpha: 0 }, {
@@ -412,6 +415,7 @@ export function HomePage() {
   const notes = fa
     ? ['انتخاب آگاهانه', 'مشخصات خوانا', 'قیمت روشن', 'طراحی آرام', 'بدون شلوغی اضافه', 'همراهی محترمانه']
     : ['Considered choice', 'Readable specs', 'Clear pricing', 'Quiet design', 'No extra noise', 'Respectful support']
+  const loopedNotes = Array.from({ length: 12 }, () => notes).flat()
   return <div className="home-page" ref={homeRef}>
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-media"><picture><source media="(max-width: 760px)" srcSet={asset('assets/hero-noxera-mobile.webp')} /><img src={asset('assets/hero-noxera.webp')} alt="" width="1672" height="941" fetchPriority="high" decoding="async" /></picture></div>
@@ -442,7 +446,7 @@ export function HomePage() {
 
     <div className="home-notes" aria-hidden="true">
       <div className="home-notes-track">
-        {[...notes, ...notes].map((note, index) => <span key={`${note}-${index}`}>{note}</span>)}
+        {loopedNotes.map((note, index) => <span key={`${note}-${index}`}>{note}</span>)}
       </div>
     </div>
 
