@@ -162,7 +162,11 @@ html[dir="ltr"] .text-link:hover .text-link-arrow { transform: translateX(2px); 
 .footer-news input::placeholder { color: #787b82; }
 .footer-news button { flex: 0 0 auto; border: 0; color: var(--gold-light); background: none; font-size: 10px; }
 .newsletter-success { display: block; margin-top: 5px; color: var(--gold); font-size: 10px; }
-.footer-bottom { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid rgba(255,255,255,.08); color: #91959d; font: 500 8px 'DM Sans',sans-serif; letter-spacing: .09em; }
+.footer-bottom { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid rgba(255,255,255,.08); color: #91959d; font: 500 8px 'DM Sans',sans-serif; letter-spacing: .09em; }
+.footer-bottom .copyright { display: inline-flex; align-items: center; justify-content: center; gap: 5px; margin: 0; color: #c9c2b4; font: 500 13px/1.45 'DM Sans','Vazirmatn',sans-serif; letter-spacing: .01em; direction: ltr; text-align: center; }
+.footer-bottom .copyright-heart, .footer-bottom .copyright-coffee { flex: 0 0 auto; color: var(--gold); }
+.footer-bottom .copyright a { color: var(--gold-light); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(198,168,117,.42); }
+.footer-bottom .copyright a:hover { color: var(--gold); border-bottom-color: var(--gold); }
 .toast { position: fixed; z-index: 60; inset-inline-start: 50%; bottom: 24px; display: flex; align-items: center; gap: 9px; max-width: calc(100vw - 34px); padding: 12px 18px; border: 1px solid rgba(198,168,117,.5); color: #f3eee5; background: rgba(19,20,23,.96); box-shadow: 0 10px 38px rgba(0,0,0,.4); opacity: 0; transform: translate(-50%,12px); pointer-events: none; transition: opacity .2s ease,transform .2s ease; font-size: 11px; }
 .toast-visible { opacity: 1; transform: translate(-50%,0); }
 .toast-check { color: var(--gold); }
@@ -227,7 +231,9 @@ html[dir="ltr"] .text-link:hover .text-link-arrow { transform: translateX(2px); 
   .footer-links h2 { font-size: 10px; }
   .footer-links a { font-size: 9px; }
   .footer-news { grid-column: 1 / -1; }
-  .footer-bottom { min-height: 57px; flex-wrap: wrap; justify-content: center; gap: 3px 14px; padding-block: 10px; text-align: center; font-size: 7px; }
+  .footer-bottom { min-height: 72px; flex-wrap: wrap; justify-content: center; gap: 8px 14px; padding-block: 12px; text-align: center; font-size: 7px; }
+  .footer-bottom .copyright { flex: 1 0 100%; order: -1; font-size: 12px; }
+  .footer-bottom .copyright-heart, .footer-bottom .copyright-coffee { width: 12px; height: 12px; }
   .breadcrumbs { padding-top: 17px; gap: 8px; font-size: 9px; }
   .crumb { gap: 8px; }
 }
