@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowDown, ArrowUpLeft, ArrowUpRight, AudioLines, Camera, CircleArrowOutUpRight, Cpu, ShieldCheck, Truck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
@@ -33,102 +33,215 @@ export function HomePage() {
     { title: 'Power,\nperfectly balanced.', body: 'A18 Pro performance, tuned for the work and life already in motion.', spec: 'A18 Pro / Up to 27 hours' },
   ]
 
-  useEffect(() => {
+  useGSAP(() => {
     const root = homeRef.current
     if (!root) return
     root.dataset.motionReady = 'true'
 
     const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)
-    const mm = gsap.matchMedia()
-    mm.add({
-      desktop: '(min-width: 960px) and (hover: hover) and (pointer: fine)',
-      touch: '(max-width: 959px) or (pointer: coarse)',
-      reduceMotion: '(prefers-reduced-motion: reduce)',
-    }, ({ conditions }) => {
+    let mm: ReturnType<typeof gsap.matchMedia> | undefined
+    let cancelled = false
+    const setup = () => {
+      if (cancelled) return
+      mm = gsap.matchMedia()
+      mm.add({
+        desktop: '(min-width: 960px) and (hover: hover) and (pointer: fine)',
+        touch: '(max-width: 959px) or (pointer: coarse)',
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+      }, ({ conditions }) => {
       const { desktop, reduceMotion } = conditions as { desktop: boolean; reduceMotion: boolean }
       const hero = find<HTMLElement>('.hero')
       const heroMedia = find<HTMLElement>('.hero-media')
       const heroImage = find<HTMLImageElement>('.hero-media img')
+      const heroShade = find<HTMLElement>('.hero-shade')
       const heroLines = [...root.querySelectorAll<HTMLElement>('.hero-title-line-inner')]
-      const heroEyebrow = find<HTMLElement>('.hero-content > .eyebrow')
-      const heroBody = find<HTMLElement>('.hero-content > p')
+      const heroEyebrow = find<HTMLElement>('.hero-copy > .eyebrow')
+      const heroBody = find<HTMLElement>('.hero-copy > p')
       const heroActions = find<HTMLElement>('.hero-actions')
       const heroBottom = find<HTMLElement>('.hero-bottom')
-      const categoryGrid = find<HTMLElement>('.category-feature-grid')
+      const heroCopy = find<HTMLElement>('.hero-copy')
       const categoryCards = [...root.querySelectorAll<HTMLElement>('.category-feature')]
       const campaign = find<HTMLElement>('.campaign-grid')
       const campaignImage = campaign?.querySelector<HTMLElement>('.campaign-main img')
       const campaignCopy = campaign?.querySelector<HTMLElement>('.campaign-content')
       const campaignTiles = campaign ? [...campaign.querySelectorAll<HTMLElement>('.campaign-tile')] : []
       const journal = find<HTMLElement>('.journal-grid')
+      const journalImage = find<HTMLImageElement>('.journal-lead-media img')
+      const notesTrack = find<HTMLElement>('.home-notes-track')
+      const counters = [...root.querySelectorAll<HTMLElement>('[data-count]')]
+      const headings = [...root.querySelectorAll<HTMLElement>('.section-heading, .home-newsletter > div')]
 
       if (reduceMotion) {
+        counters.forEach((node) => {
+          node.textContent = `${node.dataset.count ?? ''}${node.dataset.suffix ?? ''}`
+        })
         return
       }
 
-      const intro = gsap.timeline()
-      if (heroMedia && heroImage) {
-        intro.fromTo(heroMedia, { clipPath: 'inset(4% 2% 0% 2%)', autoAlpha: 0.72 }, {
-          clipPath: 'inset(0% 0% 0% 0%)', autoAlpha: 1, duration: motionTokens.duration.cinematic,
-          ease: motionTokens.ease.editorial, clearProps: 'clipPath,opacity,visibility',
+      const intro = gsap.timeline({ defaults: { ease: motionTokens.ease.editorial } })
+      if (hero) {
+        intro.fromTo(hero, { clipPath: 'inset(5% 2.4% 5% 2.4%)' }, {
+          clipPath: 'inset(0% 0% 0% 0%)', duration: motionTokens.duration.cinematic, clearProps: 'clipPath',
         }, 0)
-        if (hero) gsap.fromTo(heroImage, { scale: 1.025 }, {
-          scale: 1.085, yPercent: 6, ease: 'none',
-          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: motionTokens.duration.scrub },
-        })
       }
-      if (heroEyebrow) intro.from(heroEyebrow, { y: 12, autoAlpha: 0, duration: 0.46, ease: motionTokens.ease.settle }, 0.12)
-      if (heroLines.length) intro.from(heroLines, { yPercent: 112, autoAlpha: 0, duration: 0.86, stagger: motionTokens.stagger.editorial, ease: motionTokens.ease.editorial }, 0.18)
-      if (heroBody) intro.from(heroBody, { y: 10, autoAlpha: 0, duration: 0.5, ease: motionTokens.ease.settle }, 0.63)
-      if (heroActions) intro.from(heroActions, { y: 12, autoAlpha: 0, duration: 0.52, ease: motionTokens.ease.settle }, 0.76)
-      if (heroBottom) intro.from(heroBottom, { autoAlpha: 0, duration: 0.42, ease: motionTokens.ease.soft }, 0.95)
+      if (heroMedia && heroImage) {
+        intro.fromTo(heroMedia, { autoAlpha: 0.55 }, {
+          autoAlpha: 1, duration: 0.9, ease: motionTokens.ease.settle, clearProps: 'opacity,visibility',
+        }, 0)
+        if (hero) {
+          gsap.fromTo(heroImage, { yPercent: 0, scale: 1.02 }, {
+            yPercent: desktop ? 8 : 4, scale: 1.08, ease: 'none', immediateRender: false,
+            scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.85 },
+          })
+        }
+      }
+      if (heroShade) intro.fromTo(heroShade, { autoAlpha: 0.4 }, { autoAlpha: 1, duration: 0.8 }, 0)
+      if (heroEyebrow) intro.from(heroEyebrow, { y: 14, autoAlpha: 0, duration: 0.5, ease: motionTokens.ease.settle }, 0.16)
+      if (heroLines.length) intro.from(heroLines, { yPercent: 118, autoAlpha: 0, duration: 0.92, stagger: motionTokens.stagger.editorial }, 0.22)
+      if (heroBody) intro.from(heroBody, { y: 14, autoAlpha: 0, duration: 0.55, ease: motionTokens.ease.settle }, 0.64)
+      if (heroActions) intro.from(heroActions, { y: 14, autoAlpha: 0, duration: 0.55, ease: motionTokens.ease.settle }, 0.76)
+      if (heroBottom) intro.from(heroBottom, { y: 10, autoAlpha: 0, duration: 0.46, ease: motionTokens.ease.soft }, 0.9)
 
-      if (categoryGrid && categoryCards.length) {
-        gsap.fromTo(categoryCards, { y: 22, autoAlpha: 0 }, {
-          y: 0, autoAlpha: 1, duration: motionTokens.duration.reveal, stagger: motionTokens.stagger.editorial,
-          ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
-          scrollTrigger: { trigger: categoryGrid, start: 'top 78%', once: true },
+      if (hero && heroCopy) {
+        gsap.fromTo(heroCopy, { y: 0, autoAlpha: 1 }, {
+          y: desktop ? -42 : -20, autoAlpha: 0.12, ease: 'none', immediateRender: false,
+          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.7 },
         })
       }
+
+      const metrics = [...root.querySelectorAll<HTMLElement>('.home-metric')]
+      if (metrics.length) {
+        gsap.fromTo(metrics, { y: 26, autoAlpha: 0 }, {
+          y: 0, autoAlpha: 1, duration: motionTokens.duration.reveal, stagger: 0.08,
+          ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
+          scrollTrigger: { trigger: root.querySelector('.home-metrics'), start: 'top 86%', once: true },
+        })
+      }
+
+      counters.forEach((node) => {
+        const end = Number(node.dataset.count ?? 0)
+        const suffix = node.dataset.suffix ?? ''
+        const state = { value: 0 }
+        node.textContent = `0${suffix}`
+        gsap.to(state, {
+          value: end, duration: 1.2, ease: 'power2.out',
+          scrollTrigger: { trigger: node, start: 'top 90%', once: true },
+          onUpdate: () => { node.textContent = `${Math.round(state.value)}${suffix}` },
+        })
+      })
+
+      if (notesTrack) gsap.to(notesTrack, { xPercent: -50, duration: 30, ease: 'none', repeat: -1 })
+
+      headings.forEach((heading) => {
+        gsap.fromTo(heading, { y: 28, autoAlpha: 0 }, {
+          y: 0, autoAlpha: 1, duration: 0.78, ease: motionTokens.ease.editorial,
+          scrollTrigger: { trigger: heading, start: 'top 86%', once: true },
+        })
+      })
+
+      categoryCards.forEach((card, index) => {
+        const media = card.querySelector<HTMLElement>('.category-media')
+        const image = card.querySelector('img')
+        const copy = card.querySelector('.category-copy')
+        if (media) {
+          gsap.fromTo(media, {
+            clipPath: desktop ? 'inset(14% 10% 14% 10%)' : 'inset(8% 6% 8% 6%)',
+            autoAlpha: 0.4,
+          }, {
+            clipPath: 'inset(0% 0% 0% 0%)', autoAlpha: 1, ease: 'none',
+            scrollTrigger: { trigger: card, start: 'top 90%', end: 'top 52%', scrub: 0.72 },
+          })
+        }
+        if (image) {
+          gsap.fromTo(image, { yPercent: -7, scale: 1.14 }, {
+            yPercent: 7, scale: 1.04, ease: 'none',
+            scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: 0.9 },
+          })
+        }
+        if (copy) {
+          gsap.fromTo(copy, { y: 18, autoAlpha: 0 }, {
+            y: 0, autoAlpha: 1, duration: 0.62, delay: index * 0.03, ease: motionTokens.ease.settle,
+            scrollTrigger: { trigger: card, start: 'top 78%', once: true },
+          })
+        }
+      })
 
       if (campaign && campaignImage) {
         gsap.fromTo(campaignImage,
-          desktop ? { clipPath: 'inset(0% 8% 0% 8% round 1px)', scale: 1.08, yPercent: 2 } : { scale: 1.045, yPercent: 1 },
+          desktop ? { clipPath: 'inset(0% 8% 0% 8%)', scale: 1.1, yPercent: 3 } : { scale: 1.05, yPercent: 1.5 },
           {
-            clipPath: 'inset(0% 0% 0% 0% round 1px)', scale: 1, yPercent: 0, ease: 'none',
-            scrollTrigger: { trigger: campaign, start: 'top 82%', end: 'top 20%', scrub: 0.52 },
+            clipPath: 'inset(0% 0% 0% 0%)', scale: 1, yPercent: 0, ease: 'none',
+            scrollTrigger: { trigger: campaign, start: 'top 82%', end: 'top 20%', scrub: 0.62, invalidateOnRefresh: true },
           },
         )
-        if (campaignCopy) gsap.fromTo(campaignCopy, { y: 26, autoAlpha: 0 }, {
-          y: 0, autoAlpha: 1, ease: motionTokens.ease.editorial,
-          scrollTrigger: { trigger: campaign, start: 'top 76%', end: 'top 34%', scrub: 0.45 },
+        if (campaignCopy) {
+          gsap.fromTo(campaignCopy, { y: 36, autoAlpha: 0 }, {
+            y: 0, autoAlpha: 1, ease: motionTokens.ease.editorial,
+            scrollTrigger: { trigger: campaign, start: 'top 76%', end: 'top 34%', scrub: 0.5, invalidateOnRefresh: true },
+          })
+        }
+        campaignTiles.forEach((tile) => {
+          const tileImage = tile.querySelector('img')
+          gsap.fromTo(tile, { y: 30, autoAlpha: 0 }, {
+            y: 0, autoAlpha: 1, duration: 0.74, ease: motionTokens.ease.settle,
+            scrollTrigger: { trigger: tile, start: 'top 86%', once: true },
+          })
+          if (tileImage) {
+            gsap.fromTo(tileImage, { yPercent: -6, scale: 1.1 }, {
+              yPercent: 6, scale: 1.02, ease: 'none',
+              scrollTrigger: { trigger: tile, start: 'top bottom', end: 'bottom top', scrub: 0.85 },
+            })
+          }
         })
-        if (campaignTiles.length) gsap.fromTo(campaignTiles, { y: 24, autoAlpha: 0 }, {
-          y: 0, autoAlpha: 1, duration: motionTokens.duration.reveal, stagger: motionTokens.stagger.editorial,
-          ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
-          scrollTrigger: { trigger: campaignTiles[0], start: 'top 82%', once: true },
+      }
+
+      const promises = [...root.querySelectorAll<HTMLElement>('.promise-strip > div')]
+      if (promises.length) {
+        gsap.fromTo(promises, { y: 22, autoAlpha: 0 }, {
+          y: 0, autoAlpha: 1, duration: 0.64, stagger: 0.08, ease: motionTokens.ease.settle,
+          scrollTrigger: { trigger: root.querySelector('.promise-strip'), start: 'top 88%', once: true },
         })
       }
 
       if (journal) {
-        gsap.fromTo(journal.children, { y: 18, autoAlpha: 0 }, {
-          y: 0, autoAlpha: 1, duration: 0.62, stagger: 0.07, ease: motionTokens.ease.settle,
-          clearProps: 'transform,visibility', scrollTrigger: { trigger: journal, start: 'top 82%', once: true },
+        gsap.fromTo(journal.children, { y: 26, autoAlpha: 0 }, {
+          y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08, ease: motionTokens.ease.settle,
+          scrollTrigger: { trigger: journal, start: 'top 84%', once: true },
         })
       }
-      return
-    }, root)
+      if (journalImage) {
+        gsap.fromTo(journalImage, { scale: 1.12, yPercent: -4 }, {
+          scale: 1.02, yPercent: 5, ease: 'none',
+          scrollTrigger: { trigger: root.querySelector('.journal-lead'), start: 'top bottom', end: 'bottom top', scrub: 0.8 },
+        })
+      }
 
-    let active = true
-    const refresh = () => { if (active) ScrollTrigger.refresh() }
-    const frame = requestAnimationFrame(refresh)
+      const newsletter = find<HTMLElement>('.home-newsletter')
+      if (newsletter) {
+        gsap.fromTo(newsletter, { clipPath: 'inset(8% 0% 8% 0%)' }, {
+          clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+          scrollTrigger: { trigger: newsletter, start: 'top 90%', end: 'top 55%', scrub: 0.6 },
+        })
+      }
+
+      return () => {
+        counters.forEach((node) => {
+          node.textContent = `${node.dataset.count ?? ''}${node.dataset.suffix ?? ''}`
+        })
+      }
+      }, root)
+      ScrollTrigger.refresh()
+    }
+
+    const frame = requestAnimationFrame(setup)
+    const refresh = () => ScrollTrigger.refresh()
     void document.fonts.ready.then(refresh)
     return () => {
-      active = false
+      cancelled = true
       cancelAnimationFrame(frame)
-      mm.revert()
+      mm?.revert()
     }
-  }, [language])
+  }, { scope: homeRef, dependencies: [language], revertOnUpdate: true })
 
   useGSAP(() => {
     const story = storyRef.current
@@ -264,7 +377,11 @@ export function HomePage() {
       }
 
       updateProgress(ScrollTrigger.getById('iphone-signature-story')?.progress ?? 0)
+      const refresh = () => ScrollTrigger.refresh()
+      const frame = requestAnimationFrame(refresh)
+      void document.fonts.ready.then(refresh)
       return () => {
+        cancelAnimationFrame(frame)
         story.classList.remove('signature-story-desktop')
         story.classList.remove('signature-story-mobile')
         progressButtons.forEach((button) => button.style.removeProperty('--stage-progress'))
@@ -280,26 +397,60 @@ export function HomePage() {
   }, { scope: storyRef, dependencies: [language], revertOnUpdate: true })
 
   const arrivals = products.filter((product) => product.fresh || product.bestseller).slice(0, 8)
+  const fa = language === 'fa'
+  const metrics = fa ? [
+    { value: 10, suffix: '', label: 'دسته منتخب', hint: 'از موبایل تا خانه هوشمند' },
+    { value: 48, suffix: '', label: 'محصول نمونه', hint: 'با مشخصات خوانا و قیمت روشن' },
+    { value: 7, suffix: '', label: 'روز بازگشت نمونه', hint: 'با بسته‌بندی سالم' },
+    { value: 100, suffix: '٪', label: 'خرید شفاف', hint: 'بدون متن ریز و شلوغی اضافه' },
+  ] : [
+    { value: 10, suffix: '', label: 'Curated categories', hint: 'From phones to smart home' },
+    { value: 48, suffix: '', label: 'Sample products', hint: 'Readable specs and clear prices' },
+    { value: 7, suffix: '', label: 'Sample return days', hint: 'With intact packaging' },
+    { value: 100, suffix: '%', label: 'Clear shopping', hint: 'No fine print or extra noise' },
+  ]
+  const notes = fa
+    ? ['انتخاب آگاهانه', 'مشخصات خوانا', 'قیمت روشن', 'طراحی آرام', 'بدون شلوغی اضافه', 'همراهی محترمانه']
+    : ['Considered choice', 'Readable specs', 'Clear pricing', 'Quiet design', 'No extra noise', 'Respectful support']
   return <div className="home-page" ref={homeRef}>
-    <section className="hero page-gutter" aria-labelledby="hero-title">
+    <section className="hero" aria-labelledby="hero-title">
       <div className="hero-media"><picture><source media="(max-width: 760px)" srcSet={asset('assets/hero-noxera-mobile.webp')} /><img src={asset('assets/hero-noxera.webp')} alt="" width="1672" height="941" fetchPriority="high" decoding="async" /></picture></div>
       <div className="hero-shade" />
+      <div className="hero-frame" aria-hidden="true"><span /><span /><span /><span /></div>
       <div className="hero-content">
-        <span className="eyebrow">THE NOXERA EDIT / 06</span>
-        <h1 id="hero-title">
-          {language === 'fa' ? <><span className="hero-title-line"><span className="hero-title-line-inner">انتخابی</span></span><span className="hero-title-line"><span className="hero-title-line-inner"><em>فراتر از</em></span></span><span className="hero-title-line"><span className="hero-title-line-inner">روزمره.</span></span></> : <><span className="hero-title-line"><span className="hero-title-line-inner">Make room</span></span><span className="hero-title-line"><span className="hero-title-line-inner">for <em>better</em></span></span><span className="hero-title-line"><span className="hero-title-line-inner">everyday.</span></span></>}
-        </h1>
-        <p>{language === 'fa' ? 'فناوری‌هایی که خوب انتخاب شده‌اند، هر روز را بهتر می‌کنند.' : 'Thoughtfully chosen technology makes more of every day.'}</p>
-        <div className="hero-actions"><Link className="button button-primary" to="/products">{t(language, 'shop')}<DirectionArrow lang={language} diagonal /></Link><Link className="hero-secondary-link" to="/about">{language === 'fa' ? 'جهان نُکسرا' : 'The Noxera point of view'}<span>{language === 'fa' ? <ArrowUpLeft size={15} /> : <ArrowUpRight size={15} />}</span></Link></div>
+        <div className="hero-copy">
+          <span className="eyebrow">THE NOXERA EDIT / 06</span>
+          <h1 id="hero-title">
+            {fa ? <><span className="hero-title-line"><span className="hero-title-line-inner">انتخابی</span></span><span className="hero-title-line"><span className="hero-title-line-inner"><em>فراتر از</em></span></span><span className="hero-title-line"><span className="hero-title-line-inner">روزمره.</span></span></> : <><span className="hero-title-line"><span className="hero-title-line-inner">Make room</span></span><span className="hero-title-line"><span className="hero-title-line-inner">for <em>better</em></span></span><span className="hero-title-line"><span className="hero-title-line-inner">everyday.</span></span></>}
+          </h1>
+          <p>{fa ? 'فناوری‌هایی که خوب انتخاب شده‌اند، هر روز را بهتر می‌کنند.' : 'Thoughtfully chosen technology makes more of every day.'}</p>
+          <div className="hero-actions"><Link className="button button-primary" to="/products">{t(language, 'shop')}<DirectionArrow lang={language} diagonal /></Link><Link className="hero-secondary-link" to="/about">{fa ? 'جهان نُکسرا' : 'The Noxera point of view'}<span>{fa ? <ArrowUpLeft size={15} /> : <ArrowUpRight size={15} />}</span></Link></div>
+        </div>
       </div>
-      <div className="hero-bottom"><span>01 — 04</span><span className="hero-scroll"><ArrowDown size={14} />{language === 'fa' ? 'برای کشف بیشتر' : 'Scroll to discover'}</span><span className="hero-coordinate">35°41′N&nbsp; 51°25′E</span></div>
+      <div className="hero-bottom"><span>01 — 04</span><span className="hero-scroll"><ArrowDown size={14} />{fa ? 'برای کشف بیشتر' : 'Scroll to discover'}</span><span className="hero-coordinate">35°41′N&nbsp; 51°25′E</span></div>
     </section>
 
+    <section className="home-metrics page-gutter" aria-label={fa ? 'نُکسرا در چند عدد' : 'Noxera in a few figures'}>
+      {metrics.map((metric) => (
+        <article className="home-metric" key={metric.label}>
+          <b data-count={metric.value} data-suffix={metric.suffix}>{metric.value}{metric.suffix}</b>
+          <strong>{metric.label}</strong>
+          <small>{metric.hint}</small>
+        </article>
+      ))}
+    </section>
+
+    <div className="home-notes" aria-hidden="true">
+      <div className="home-notes-track">
+        {[...notes, ...notes].map((note, index) => <span key={`${note}-${index}`}>{note}</span>)}
+      </div>
+    </div>
+
     <section className="home-categories page-gutter content-section">
-      <SectionHeading eyebrow={language === 'fa' ? 'با علاقه‌تان شروع کنید' : 'FIND YOUR NEXT'} title={language === 'fa' ? 'در چه دنیایی هستید؟' : 'What are you into?'} link={t(language, 'all')} to="/products" />
+      <SectionHeading eyebrow={fa ? 'با علاقه‌تان شروع کنید' : 'FIND YOUR NEXT'} title={fa ? 'در چه دنیایی هستید؟' : 'What are you into?'} link={t(language, 'all')} to="/products" />
       <div className="category-feature-grid">
         {categories.slice(0, 6).map((category, index) => <div key={category.id} className={`category-feature category-feature-${index + 1}`}>
-          <Link to={`/category/${category.id}`}><img src={category.image} alt="" loading="lazy" /><span className="category-copy"><span className="eyebrow">0{index + 1} / NOXERA</span><strong>{language === 'fa' ? category.fa : category.en}</strong><small>{language === 'fa' ? category.descriptionFa : category.descriptionEn}</small></span><span className="category-arrow"><CircleArrowOutUpRight size={20} /></span></Link>
+          <Link to={`/category/${category.id}`}><span className="category-media"><img src={category.image} alt="" loading="lazy" /></span><span className="category-copy"><span className="eyebrow">0{index + 1} / NOXERA</span><strong>{fa ? category.fa : category.en}</strong><small>{fa ? category.descriptionFa : category.descriptionEn}</small></span><span className="category-arrow"><CircleArrowOutUpRight size={20} /></span></Link>
         </div>)}
       </div>
     </section>
@@ -367,9 +518,9 @@ export function HomePage() {
     </section>
 
     <section className="journal-section page-gutter content-section">
-      <SectionHeading eyebrow="NOXERA JOURNAL" title={language === 'fa' ? 'فناوری، با نگاه انسانی' : 'A closer look at technology'} link={language === 'fa' ? 'همه داستان‌ها' : 'The journal'} to="/about" />
+      <SectionHeading eyebrow="NOXERA JOURNAL" title={fa ? 'فناوری، با نگاه انسانی' : 'A closer look at technology'} link={fa ? 'همه داستان‌ها' : 'The journal'} to="/about" />
       <div className="journal-grid">
-        <Link className="journal-lead" to="/about"><img src={asset('assets/products/laptop.webp')} alt="" loading="lazy" /><div><span className="eyebrow">GUIDE / 04 MIN</span><h3>{language === 'fa' ? 'یک انتخاب خوب، از کجا شروع می‌شود؟' : 'Where does a good choice begin?'}</h3><p>{language === 'fa' ? 'چند پرسش کوچک که کمک می‌کنند محصولی مناسب زندگی واقعی‌تان پیدا کنید.' : 'A few small questions that can lead you to the right fit for real life.'}</p><span className="journal-more">{t(language, 'readMore')} <DirectionArrow lang={language} /></span></div></Link>
+        <Link className="journal-lead" to="/about"><span className="journal-lead-media"><img src={asset('assets/products/laptop.webp')} alt="" loading="lazy" /></span><div><span className="eyebrow">GUIDE / 04 MIN</span><h3>{fa ? 'یک انتخاب خوب، از کجا شروع می‌شود؟' : 'Where does a good choice begin?'}</h3><p>{fa ? 'چند پرسش کوچک که کمک می‌کنند محصولی مناسب زندگی واقعی‌تان پیدا کنید.' : 'A few small questions that can lead you to the right fit for real life.'}</p><span className="journal-more">{t(language, 'readMore')} <DirectionArrow lang={language} /></span></div></Link>
         <Link className="journal-list-item" to="/category/wearables"><span>01</span><div><span className="eyebrow">FIELD NOTES / 06 MIN</span><h3>{language === 'fa' ? 'داده‌های روزانه، بدون فشار برای بیشتر بودن' : 'Everyday data without the pressure to do more'}</h3></div><DirectionArrow lang={language} /></Link>
         <Link className="journal-list-item" to="/category/audio"><span>02</span><div><span className="eyebrow">OBJECTS / 03 MIN</span><h3>{language === 'fa' ? 'چطور هدفون مناسب گوش و روزمان را پیدا کنیم؟' : 'Finding headphones for your ears and your day'}</h3></div><DirectionArrow lang={language} /></Link>
         <Link className="journal-list-item" to="/category/charging"><span>03</span><div><span className="eyebrow">PRACTICE / 05 MIN</span><h3>{language === 'fa' ? 'میزی مرتب‌تر، ذهنی آسوده‌تر' : 'A clearer desk and a calmer mind'}</h3></div><DirectionArrow lang={language} /></Link>
