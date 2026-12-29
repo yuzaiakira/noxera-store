@@ -1,11 +1,16 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { ArrowUpRight, Check, ChevronDown, Mail, MapPin, MessageCircle, PackageCheck, Phone, ShieldCheck, Truck } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import { t } from '../i18n'
+import { motionTokens } from '../motion'
 import { useStore } from '../store'
 import { Breadcrumb, Button, DirectionArrow, PageHeading, TextLink } from '../components/ui'
 import { AboutPage } from './AboutPage'
+
+gsap.registerPlugin(useGSAP)
 
 type InfoMode = 'about'|'contact'|'faq'|'shipping'|'terms'|'privacy'|'not-found'
 export default function InfoPages({ mode }: { mode: InfoMode }) {
@@ -19,25 +24,207 @@ export default function InfoPages({ mode }: { mode: InfoMode }) {
   return <NotFoundPage language={language} />
 }
 
+function TopicSelect({ label, value, placeholder, options, onChange }: { label: string; value: string; placeholder: string; options: string[]; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const listId = useId()
+
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (event: MouseEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className={`contact-topic${open ? ' is-open' : ''}`} ref={rootRef}>
+      <button
+        type="button"
+        className="contact-topic-trigger"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span>{value || placeholder}</span>
+        <ChevronDown size={15} />
+      </button>
+      {open && (
+        <ul className="contact-topic-menu" id={listId} role="listbox" aria-label={label}>
+          {options.map((option) => (
+            <li key={option} role="presentation">
+              <button
+                type="button"
+                role="option"
+                aria-selected={option === value}
+                onClick={() => { onChange(option); setOpen(false) }}
+              >
+                {option}
+                {option === value && <Check size={14} />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function ContactPage() {
   const language = useStore((s) => s.language)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const fa = language === 'fa'
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
-  const [errors, setErrors] = useState<Record<string,string>>({})
+  const [errors, setErrors] = useState<Record<string, string>>({})
   const [sent, setSent] = useState(false)
+  const topics = fa ? ['مشاوره خرید', 'سفارش نمایشی', 'همکاری', 'سایر'] : ['Product advice', 'Demo order', 'Partnership', 'Something else']
+  const channels = fa ? [
+    { href: 'mailto:hello@noxera.example', icon: Mail, index: '01', title: 'hello@noxera.example', hint: 'پاسخ‌گویی در روزهای کاری', external: true },
+    { href: 'tel:+982191003344', icon: Phone, index: '02', title: '+98 21 9100 3344', hint: 'شنبه تا چهارشنبه · ۹ تا ۱۷', ltr: true, external: true },
+    { icon: MapPin, index: '03', title: 'تهران، ایران', hint: 'پاسخ‌گویی آنلاین در سراسر ایران' },
+  ] : [
+    { href: 'mailto:hello@noxera.example', icon: Mail, index: '01', title: 'hello@noxera.example', hint: 'Replies on business days', external: true },
+    { href: 'tel:+982191003344', icon: Phone, index: '02', title: '+98 21 9100 3344', hint: 'Sat–Wed · 09:00–17:00', ltr: true, external: true },
+    { icon: MapPin, index: '03', title: 'Tehran, Iran', hint: 'Online support across Iran' },
+  ]
+
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const next: Record<string,string> = {}
-    if (form.name.trim().length < 3) next.name = language==='fa'?'نام را کامل وارد کنید.':'Enter your name.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.email = language==='fa'?'ایمیل معتبر وارد کنید.':'Enter a valid email.'
-    if (form.message.trim().length < 12) next.message = language==='fa'?'پیام کمی کوتاه است.':'Add a little more detail.'
+    const next: Record<string, string> = {}
+    if (form.name.trim().length < 3) next.name = fa ? 'نام را کامل وارد کنید.' : 'Enter your name.'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.email = fa ? 'ایمیل معتبر وارد کنید.' : 'Enter a valid email.'
+    if (form.message.trim().length < 12) next.message = fa ? 'پیام کمی کوتاه است.' : 'Add a little more detail.'
     setErrors(next)
     if (!Object.keys(next).length) setSent(true)
   }
-  return <div className="info-page page-gutter"><Breadcrumb items={[{label:t(language,'contact')}]} /><PageHeading eyebrow="WE’RE HERE TO HELP" title={language==='fa'?'گفت‌وگو را شروع کنیم.':'Let’s start a conversation.'} description={language==='fa'?'برای انتخاب محصول، پیگیری سفارش نمایشی یا هر پرسش دیگری پیام بگذارید.':'Ask us about a product, a demo order or anything else on your mind.'} /><div className="contact-layout"><div className="contact-options"><span className="eyebrow">A HUMAN ANSWER</span><h2>{language==='fa'?'یک راه ساده برای رسیدن به ما.':'A few ways to reach us.'}</h2><a href="mailto:hello@noxera.example"><Mail /><span><b>hello@noxera.example</b><small>{language==='fa'?'پاسخ‌گویی در روزهای کاری':'Replies on business days'}</small></span><ArrowUpRight size={14} /></a><a href="tel:+982191003344"><Phone /><span><b dir="ltr">+98 21 9100 3344</b><small>{language==='fa'?'شنبه تا چهارشنبه · ۹ تا ۱۷':'Sat–Wed · 09:00–17:00'}</small></span><ArrowUpRight size={14} /></a><div><MapPin /><span><b>{language==='fa'?'تهران، ایران':'Tehran, Iran'}</b><small>{language==='fa'?'پاسخ‌گویی آنلاین در سراسر ایران':'Online support across Iran'}</small></span></div><div className="contact-demo-card"><CircleHelpIcon /><p>{language==='fa'?'این فرم نمایشی است و پیام‌ها به صندوق واقعی ارسال نمی‌شوند.':'This is a demo form. Messages are not delivered to a real inbox.'}</p></div></div>
-      <div className="contact-form-card">{sent ? <div className="contact-confirm"><span><Check size={26}/></span><span className="eyebrow">MESSAGE / RECEIVED</span><h2>{language==='fa'?'پیامتان آماده است.':'Message received.'}</h2><p>{language==='fa'?'در این نسخه نمایشی چیزی ارسال نشد؛ این پیام برای نشان‌دادن جریان فرم است.':'Nothing was sent in this demo; this confirmation shows the intended contact flow.'}</p><Button variant="outline" onClick={()=>{setSent(false);setForm({name:'',email:'',subject:'',message:''})}}>{language==='fa'?'پیام دیگری بنویسید':'Write another message'}</Button></div> : <form onSubmit={submit} noValidate><span className="eyebrow">SEND A NOTE / 01</span><h2>{language==='fa'?'چه کمکی از دست ما برمی‌آید؟':'How can we help?'}</h2><label className="form-field"><span>{t(language,'formName')}</span><input autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/>{errors.name&&<small className="field-error">{errors.name}</small>}</label><label className="form-field"><span>{t(language,'formEmail')}</span><input type="email" autoComplete="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/>{errors.email&&<small className="field-error">{errors.email}</small>}</label><label className="form-field"><span>{language==='fa'?'موضوع':'Subject'}</span><select value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})}><option value="">{language==='fa'?'انتخاب کنید':'Choose a topic'}</option><option>{language==='fa'?'مشاوره خرید':'Product advice'}</option><option>{language==='fa'?'سفارش نمایشی':'Demo order'}</option><option>{language==='fa'?'همکاری':'Partnership'}</option><option>{language==='fa'?'سایر':'Something else'}</option></select></label><label className="form-field"><span>{language==='fa'?'پیام شما':'Your message'}</span><textarea rows={4} value={form.message} onChange={e=>setForm({...form,message:e.target.value})}/>{errors.message&&<small className="field-error">{errors.message}</small>}</label><Button type="submit">{language==='fa'?'ثبت پیام نمایشی':'Submit demo message'}<DirectionArrow lang={language} diagonal /></Button></form>}</div></div></div>
-}
 
-function CircleHelpIcon(){ return <MessageCircle size={20}/> }
+  useGSAP(() => {
+    const root = pageRef.current
+    if (!root) return
+    const mm = gsap.matchMedia()
+    mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, ({ conditions }) => {
+      const { reduceMotion } = conditions as { reduceMotion: boolean }
+      if (reduceMotion) return
+      const intro = gsap.timeline({ defaults: { ease: motionTokens.ease.editorial } })
+      intro.from('.contact-hero-frame span', { autoAlpha: 0, duration: 0.45, stagger: 0.05, ease: motionTokens.ease.soft }, 0)
+      intro.from('.contact-hero .eyebrow, .contact-hero h1, .contact-hero p, .contact-hero-meta > *', {
+        y: 18, autoAlpha: 0, duration: 0.7, stagger: motionTokens.stagger.editorial, ease: motionTokens.ease.settle,
+      }, 0.08)
+      intro.from('.contact-channel, .contact-demo-card, .contact-help-link', {
+        y: 22, autoAlpha: 0, duration: motionTokens.duration.reveal, stagger: 0.07, ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
+      }, 0.22)
+      intro.from('.contact-form-card', {
+        y: 26, autoAlpha: 0, duration: 0.78, ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
+      }, 0.28)
+    }, root)
+    return () => mm.revert()
+  }, { scope: pageRef, dependencies: [language], revertOnUpdate: true })
+
+  return (
+    <div className="info-page contact-page page-gutter" ref={pageRef}>
+      <Breadcrumb items={[{ label: t(language, 'contact') }]} />
+
+      <section className="contact-hero" aria-labelledby="contact-hero-title">
+        <div className="contact-hero-frame" aria-hidden="true"><span /><span /><span /><span /></div>
+        <span className="eyebrow">WE’RE HERE TO HELP</span>
+        <h1 id="contact-hero-title">{fa ? 'گفت‌وگو را شروع کنیم.' : 'Let’s start a conversation.'}</h1>
+        <p>{fa ? 'برای انتخاب محصول، پیگیری سفارش نمایشی یا هر پرسش دیگری پیام بگذارید.' : 'Ask us about a product, a demo order or anything else on your mind.'}</p>
+        <div className="contact-hero-meta">
+          <span>{fa ? 'پاسخ در روزهای کاری' : 'Replies on business days'}</span>
+          <span>{fa ? 'شنبه تا چهارشنبه · ۹ تا ۱۷' : 'Sat–Wed · 09:00–17:00'}</span>
+          <span>TEHRAN / IRAN</span>
+        </div>
+      </section>
+
+      <div className="contact-layout">
+        <div className="contact-options">
+          <span className="eyebrow">A HUMAN ANSWER</span>
+          <h2>{fa ? 'یک راه ساده برای رسیدن به ما.' : 'A few ways to reach us.'}</h2>
+          <div className="contact-channel-list">
+            {channels.map((channel) => {
+              const Icon = channel.icon
+              const body = (
+                <>
+                  <i><Icon size={18} /></i>
+                  <span>
+                    <small>{channel.index}</small>
+                    <b dir={channel.ltr ? 'ltr' : undefined}>{channel.title}</b>
+                    <em>{channel.hint}</em>
+                  </span>
+                  {channel.external && <ArrowUpRight size={15} />}
+                </>
+              )
+              return channel.href
+                ? <a className="contact-channel" href={channel.href} key={channel.index}>{body}</a>
+                : <div className="contact-channel" key={channel.index}>{body}</div>
+            })}
+          </div>
+          <div className="contact-demo-card">
+            <MessageCircle size={18} />
+            <p>{fa ? 'این فرم نمایشی است و پیام‌ها به صندوق واقعی ارسال نمی‌شوند.' : 'This is a demo form. Messages are not delivered to a real inbox.'}</p>
+          </div>
+          <Link className="contact-help-link" to="/faq">
+            {fa ? 'پرسش‌های رایج را ببینید' : 'Browse the FAQs'}
+            <DirectionArrow lang={language} diagonal />
+          </Link>
+        </div>
+
+        <div className="contact-form-card">
+          {sent ? (
+            <div className="contact-confirm">
+              <span><Check size={26} /></span>
+              <span className="eyebrow">MESSAGE / RECEIVED</span>
+              <h2>{fa ? 'پیامتان آماده است.' : 'Message received.'}</h2>
+              <p>{fa ? 'در این نسخه نمایشی چیزی ارسال نشد؛ این پیام برای نشان‌دادن جریان فرم است.' : 'Nothing was sent in this demo; this confirmation shows the intended contact flow.'}</p>
+              <Button variant="outline" onClick={() => { setSent(false); setForm({ name: '', email: '', subject: '', message: '' }) }}>{fa ? 'پیام دیگری بنویسید' : 'Write another message'}</Button>
+            </div>
+          ) : (
+            <form onSubmit={submit} noValidate>
+              <span className="eyebrow">SEND A NOTE / 01</span>
+              <h2>{fa ? 'چه کمکی از دست ما برمی‌آید؟' : 'How can we help?'}</h2>
+              <label className="form-field">
+                <span>{t(language, 'formName')}</span>
+                <input autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                {errors.name && <small className="field-error">{errors.name}</small>}
+              </label>
+              <label className="form-field">
+                <span>{t(language, 'formEmail')}</span>
+                <input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                {errors.email && <small className="field-error">{errors.email}</small>}
+              </label>
+              <div className="form-field">
+                <span>{fa ? 'موضوع' : 'Subject'}</span>
+                <TopicSelect
+                  label={fa ? 'موضوع' : 'Subject'}
+                  value={form.subject}
+                  placeholder={fa ? 'انتخاب کنید' : 'Choose a topic'}
+                  options={topics}
+                  onChange={(subject) => setForm({ ...form, subject })}
+                />
+              </div>
+              <label className="form-field">
+                <span>{fa ? 'پیام شما' : 'Your message'}</span>
+                <textarea rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+                {errors.message && <small className="field-error">{errors.message}</small>}
+              </label>
+              <Button type="submit">{fa ? 'ثبت پیام نمایشی' : 'Submit demo message'}<DirectionArrow lang={language} diagonal /></Button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function FaqPage() {
   const language = useStore((s) => s.language)
