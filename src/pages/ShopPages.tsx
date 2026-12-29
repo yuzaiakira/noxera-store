@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import { ArrowDownUp, Check, ChevronDown, Heart, Minus, Plus, Scale, SlidersHorizontal, Star, Trash2, Truck, X } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { categoryById, categories, products, productsForCategory } from '../data/catalog'
+import { asset } from '../assets'
 import { DEMO_COUPON, summarizeCart } from '../commerce'
 import { brandName, description, formatPrice, normalizeDigits, productName, t } from '../i18n'
 import { useStore } from '../store'
@@ -123,7 +124,7 @@ export function CategoryPage() {
     ? [{ value: 'featured', label: 'پیشنهاد نُکسرا' }, { value: 'price', label: 'قیمت: کم به زیاد' }]
     : [{ value: 'featured', label: 'Noxera selection' }, { value: 'price', label: 'Price: low to high' }]
   return <div className="shop-page page-gutter"><Breadcrumb items={[{ label: t(language, 'categories'), to: '/products' }, { label: language === 'fa' ? category.fa : category.en }]} />
-    <section className="category-hero"><img src={category.image} alt="" /><div className="category-hero-gradient" /><div className="category-hero-frame" aria-hidden="true"><span /><span /><span /><span /></div><div className="category-hero-copy"><span className="eyebrow">NOXERA / {String(categories.indexOf(category) + 1).padStart(2, '0')}</span><h1>{language === 'fa' ? category.fa : category.en}</h1><p>{language === 'fa' ? category.descriptionFa : category.descriptionEn}</p><span className="category-count">{list.length} {language === 'fa' ? 'انتخاب' : 'considered pieces'}</span></div></section>
+    <section className="category-hero"><img src={asset(`assets/category-heroes/${category.id}.webp`)} alt="" /><div className="category-hero-gradient" /><div className="category-hero-frame" aria-hidden="true"><span /><span /><span /><span /></div><div className="category-hero-copy"><span className="eyebrow">NOXERA / {String(categories.indexOf(category) + 1).padStart(2, '0')}</span><h1>{language === 'fa' ? category.fa : category.en}</h1><p>{language === 'fa' ? category.descriptionFa : category.descriptionEn}</p><span className="category-count">{list.length} {language === 'fa' ? 'انتخاب' : 'considered pieces'}</span></div></section>
     <div className="catalog-toolbar"><span>{language === 'fa' ? 'مجموعه‌ای از انتخاب‌های دقیق' : 'A collection of considered choices'}</span><SortSelect label={t(language, 'sort')} value={sort} options={sortOptions} onChange={setSort} /></div>
     <ProductGrid items={sorted} />
   </div>
