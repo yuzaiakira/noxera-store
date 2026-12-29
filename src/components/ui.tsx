@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
-import { ArrowDownLeft, ArrowDownRight, Heart, Scale, ShoppingBag, Star } from 'lucide-react'
+import { ArrowDownLeft, ArrowDownRight, Check, Heart, Scale, ShoppingBag, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Product } from '../types'
 import { brandName, formatPrice, productName, t } from '../i18n'
 import { useStore } from '../store'
@@ -42,6 +42,18 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
   const toggleWishlist = useStore((s) => s.toggleWishlist)
   const toggleCompare = useStore((s) => s.toggleCompare)
   const addToCart = useStore((s) => s.addToCart)
+  const [added, setAdded] = useState(false)
+  const addedTimer = useRef(0)
+  useEffect(() => () => window.clearTimeout(addedTimer.current), [])
+  const handleQuickAdd = () => {
+    if (!product.available) return
+    addToCart(product.id)
+    notify(t(language, 'addedToBag'))
+    setAdded(true)
+    window.clearTimeout(addedTimer.current)
+    addedTimer.current = window.setTimeout(() => setAdded(false), 1800)
+  }
+  const addLabel = !product.available ? t(language, 'unavailable') : added ? t(language, 'added') : t(language, 'add')
   return <motion.article className="product-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '0px 0px -35px 0px' }} transition={{ duration: 0.48, delay: Math.min(index % 4, 3) * 0.055 }}>
     <div className="product-art">
       <Link className="product-art-link" to={`/product/${product.id}`} aria-label={`${t(language, 'view')}: ${productName(language, product)}`}>
@@ -52,7 +64,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         <button className={`icon-button ${saved ? 'is-active' : ''}`} onClick={() => toggleWishlist(product.id)} aria-label={saved ? (language === 'fa' ? 'حذف از علاقه‌مندی‌ها' : 'Remove from saved') : (language === 'fa' ? 'افزودن به علاقه‌مندی‌ها' : 'Save product')}><Heart size={17} fill={saved ? 'currentColor' : 'none'} /></button>
         <button className={`icon-button ${compared ? 'is-active' : ''}`} onClick={() => toggleCompare(product.id)} aria-label={language === 'fa' ? 'افزودن به مقایسه' : 'Add to comparison'}><Scale size={17} /></button>
       </div>
-      <button disabled={!product.available} className="quick-add" onClick={() => addToCart(product.id)} aria-label={`${product.available ? t(language, 'add') : t(language, 'unavailable')} ${productName(language, product)}`}><ShoppingBag size={16} /><span>{product.available ? t(language, 'add') : t(language, 'unavailable')}</span></button>
+      <button disabled={!product.available} className={`quick-add${added ? ' is-added' : ''}`} onClick={handleQuickAdd} aria-label={`${addLabel} ${productName(language, product)}`} aria-live="polite">{added ? <Check size={16} /> : <ShoppingBag size={16} />}<span>{addLabel}</span></button>
     </div>
     <div className="product-meta"><div className="product-brand">{brandName(language, product)}</div><Link className="product-name" to={`/product/${product.id}`}>{productName(language, product)}</Link>
       <div className="product-card-bottom"><span className={`product-price ${!product.available ? 'muted' : ''}`}>{formatPrice(product.price, language)}</span><span className="product-rating"><Star size={13} fill="currentColor" /> {product.rating}</span></div>

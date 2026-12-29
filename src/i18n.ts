@@ -4,7 +4,7 @@ const labels = {
   home: ['خانه', 'Home'], products: ['محصولات', 'Products'], categories: ['دسته‌بندی‌ها', 'Categories'],
   offers: ['پیشنهادها', 'Offers'], new: ['تازه‌رسیده‌ها', 'New arrivals'], search: ['جست‌وجو', 'Search'],
   account: ['حساب کاربری', 'Account'], cart: ['سبد خرید', 'Bag'], wishlist: ['علاقه‌مندی‌ها', 'Saved'],
-  compare: ['مقایسه', 'Compare'], add: ['افزودن به سبد', 'Add to bag'], view: ['مشاهده محصول', 'View product'],
+  compare: ['مقایسه', 'Compare'], add: ['افزودن به سبد', 'Add to bag'], added: ['اضافه شد', 'Added'], addedToBag: ['به سبد خرید اضافه شد.', 'Added to your bag.'], view: ['مشاهده محصول', 'View product'],
   details: ['جزئیات محصول', 'Product details'], price: ['قیمت', 'Price'], stock: ['موجود', 'In stock'],
   unavailable: ['به‌زودی', 'Out of stock'], rating: ['امتیاز', 'Rating'], reviews: ['دیدگاه', 'reviews'],
   filter: ['فیلتر', 'Filter'], sort: ['مرتب‌سازی', 'Sort'], brand: ['برند', 'Brand'], category: ['دسته‌بندی', 'Category'],

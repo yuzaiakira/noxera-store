@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpLeft, ArrowUpRight, ChevronDown, Heart, Languages, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { categories } from '../data/catalog'
 import { t } from '../i18n'
@@ -17,6 +17,17 @@ export function Header() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const count = cart.reduce((sum, line) => sum + line.quantity, 0)
+  const previousCount = useRef(count)
+  const [bagBump, setBagBump] = useState(false)
+  useEffect(() => {
+    if (count > previousCount.current) {
+      setBagBump(true)
+      const timer = window.setTimeout(() => setBagBump(false), 520)
+      previousCount.current = count
+      return () => window.clearTimeout(timer)
+    }
+    previousCount.current = count
+  }, [count])
   const dirArrow = language === 'fa' ? <ArrowUpLeft size={14} /> : <ArrowUpRight size={14} />
   const goSearch = (event: FormEvent) => {
     event.preventDefault()
@@ -49,7 +60,7 @@ export function Header() {
           <button className="icon-button language-button" onClick={toggleLanguage}><Languages size={18} aria-hidden="true" /><span>{language === 'fa' ? 'EN' : 'فا'}</span><span className="sr-only">{language === 'fa' ? 'Switch language to English' : 'تغییر زبان به فارسی'}</span></button>
           <Link className="icon-button header-account" to="/account/login" aria-label={t(language, 'account')}><UserRound size={19} /></Link>
           <Link className="icon-button header-saved" to="/wishlist" aria-label={t(language, 'wishlist')}><Heart size={19} />{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
-          <Link className="icon-button header-bag" to="/cart" aria-label={`${t(language, 'cart')}, ${count}`}><ShoppingBag size={19} />{count > 0 && <b>{count}</b>}</Link>
+          <Link className={`icon-button header-bag${bagBump ? ' is-bumped' : ''}`} to="/cart" aria-label={`${t(language, 'cart')}, ${count}`}><ShoppingBag size={19} />{count > 0 && <b>{count}</b>}</Link>
           <button className="icon-button mobile-search-trigger" onClick={() => setSearchOpen((v) => !v)} aria-label={t(language, 'search')}><Search size={19} /></button>
         </div>
       </div>
