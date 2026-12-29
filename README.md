@@ -1,8 +1,6 @@
 # NOXERA Store — Persian-first bilingual electronics storefront
 
-NOXERA (نُکسرا) is a static React e-commerce demo for a premium electronics shop. The storefront is Persian-first with RTL layout, switches to English LTR from the header, and runs locally or on GitHub Pages without a backend.
-
-نُکسرا یک فروشگاه نمایشی لوازم الکترونیکی است: فارسی و راست‌به‌چپ به‌صورت پیش‌فرض، با امکان تغییر به انگلیسی، کاتالوگ محصول، سبد خرید، مقایسه، علاقه‌مندی و حساب کاربری نمایشی.
+NOXERA is a static React e-commerce demo for a premium electronics shop. The storefront is Persian-first with RTL layout, switches to English LTR from the header, and runs locally or on GitHub Pages without a backend.
 
 **Keywords:** Persian React storefront, bilingual RTL e-commerce, Vite electronics shop, GitHub Pages HashRouter, product comparison, wishlist, demo checkout.
 
@@ -20,6 +18,7 @@ NOXERA (نُکسرا) is a static React e-commerce demo for a premium electronic
 - [Project structure](#project-structure)
 - [SEO and accessibility notes](#seo-and-accessibility-notes)
 - [FAQ](#faq)
+- [License](#license)
 
 ## Overview
 
@@ -36,7 +35,7 @@ NOXERA is a client-side shopping experience with original product photography, a
 
 ## Features
 
-- **Bilingual shopping:** Persian RTL by default; header `EN` / `فا` control switches copy, direction and document title.
+- **Bilingual shopping:** Persian RTL by default; header `EN` / `FA` control switches copy, direction and document title.
 - **Catalog discovery:** search, category pages, brand and price filters, availability filter, custom sort list, new arrivals and offers.
 - **Product detail:** image gallery, color choice, specifications, related products and recently viewed items.
 - **Cart and checkout:** quantity controls, local totals, `NOXERA10` demo coupon (10%), simulated shipping, and a local order confirmation.
@@ -165,7 +164,7 @@ tests/             Playwright storefront and motion checks
 
 ## SEO and accessibility notes
 
-- `index.html` sets `lang="fa"`, `dir="rtl"`, a Persian meta description, theme color and document title.
+- `index.html` sets `lang="fa"`, `dir="rtl"`, a storefront meta description, theme color and document title.
 - Language switching updates `document.documentElement.lang`, `dir` and `document.title`.
 - Pages expose a skip link, `main` landmark, labeled icon buttons and visible focus states.
 - Hash routes are reliable on static hosts. Search engines that index client-rendered hash URLs may treat each view as part of the same document; a future server-rendered or prerendered build would give each route its own crawlable HTML.
@@ -193,3 +192,7 @@ Up to four. The compare page shows specifications side by side, and the header b
 ### Where do I edit products?
 
 Update `src/data/catalog.ts`. Keep product `id`, bilingual names, category, price and image fields aligned with the `Product` type.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
