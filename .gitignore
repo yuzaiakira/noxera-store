@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+test-results/
+__pycache__/
+*.py[cod]
+
+# Local agent instructions and installed skills
+AGENTS.md
+CLAUDE.md
+.agent/
+.agents/
+.codex/
+.claude/
+.cursor/
+skills-lock.json
+
+# Browser test output and internal visual-review captures
+artifacts/visual-review/
+playwright-report/
