@@ -435,8 +435,9 @@ export function HomePage() {
     </section>
 
     <section className="home-metrics page-gutter" aria-label={fa ? 'نُکسرا در چند عدد' : 'Noxera in a few figures'}>
-      {metrics.map((metric) => (
+      {metrics.map((metric, index) => (
         <article className="home-metric" key={metric.label}>
+          <span>{String(index + 1).padStart(2, '0')}</span>
           <b data-count={metric.value} data-suffix={metric.suffix}>{metric.value}{metric.suffix}</b>
           <strong>{metric.label}</strong>
           <small>{metric.hint}</small>
