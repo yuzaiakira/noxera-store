@@ -39,6 +39,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
   const language = useStore((s) => s.language)
   const saved = useStore((s) => s.wishlist.includes(product.id))
   const compared = useStore((s) => s.compare.includes(product.id))
+  const compareCount = useStore((s) => s.compare.length)
   const toggleWishlist = useStore((s) => s.toggleWishlist)
   const toggleCompare = useStore((s) => s.toggleCompare)
   const addToCart = useStore((s) => s.addToCart)
@@ -53,7 +54,16 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
     window.clearTimeout(addedTimer.current)
     addedTimer.current = window.setTimeout(() => setAdded(false), 1800)
   }
+  const handleCompare = () => {
+    if (!compared && compareCount >= 4) {
+      notify(t(language, 'compareLimit'))
+      return
+    }
+    toggleCompare(product.id)
+    notify(compared ? t(language, 'removedFromCompare') : t(language, 'addedToCompare'))
+  }
   const addLabel = !product.available ? t(language, 'unavailable') : added ? t(language, 'added') : t(language, 'add')
+  const compareLabel = compared ? t(language, 'removeFromCompare') : t(language, 'addToCompare')
   return <motion.article className="product-card" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '0px 0px -35px 0px' }} transition={{ duration: 0.48, delay: Math.min(index % 4, 3) * 0.055 }}>
     <div className="product-art">
       <Link className="product-art-link" to={`/product/${product.id}`} aria-label={`${t(language, 'view')}: ${productName(language, product)}`}>
@@ -62,7 +72,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
       <div className="product-badges">{product.fresh && <span>{language === 'fa' ? 'تازه' : 'NEW'}</span>}{product.previousPrice && <span className="badge-sale">{language === 'fa' ? 'پیشنهاد' : 'OFFER'}</span>}</div>
       <div className="product-tools">
         <button className={`icon-button ${saved ? 'is-active' : ''}`} onClick={() => toggleWishlist(product.id)} aria-label={saved ? (language === 'fa' ? 'حذف از علاقه‌مندی‌ها' : 'Remove from saved') : (language === 'fa' ? 'افزودن به علاقه‌مندی‌ها' : 'Save product')}><Heart size={17} fill={saved ? 'currentColor' : 'none'} /></button>
-        <button className={`icon-button ${compared ? 'is-active' : ''}`} onClick={() => toggleCompare(product.id)} aria-label={language === 'fa' ? 'افزودن به مقایسه' : 'Add to comparison'}><Scale size={17} /></button>
+        <button className={`icon-button compare-toggle${compared ? ' is-active is-compared' : ''}`} onClick={handleCompare} aria-pressed={compared} aria-label={`${compareLabel} ${productName(language, product)}`} aria-live="polite">{compared ? <Check size={17} /> : <Scale size={17} />}</button>
       </div>
       <button disabled={!product.available} className={`quick-add${added ? ' is-added' : ''}`} onClick={handleQuickAdd} aria-label={`${addLabel} ${productName(language, product)}`} aria-live="polite">{added ? <Check size={16} /> : <ShoppingBag size={16} />}<span>{addLabel}</span></button>
     </div>
