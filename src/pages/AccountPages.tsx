@@ -1,10 +1,15 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowUpRight, Check, CircleUserRound, Heart, LockKeyhole, LogOut, PackageCheck, Settings2, UserRound } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import { products } from '../data/catalog'
 import { brandName, formatPrice, productName, t } from '../i18n'
+import { motionTokens } from '../motion'
 import { useStore } from '../store'
 import { Breadcrumb, Button, EmptyState, PageHeading, ProductGrid, TextLink } from '../components/ui'
+
+gsap.registerPlugin(useGSAP)
 
 type AccountMode = 'login' | 'register' | 'dashboard' | 'profile' | 'orders' | 'order'
 
@@ -42,14 +47,130 @@ function DashboardPage() {
   const orders = useStore((s) => s.orders)
   const wishlist = useStore((s) => s.wishlist)
   const recent = useStore((s) => s.recent)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const fa = language === 'fa'
   const recentProducts = products.filter((p) => recent.includes(p.id)).slice(0, 4)
   const recentOrder = orders[0]
-  return <div className="account-page page-gutter"><Breadcrumb items={[{ label: t(language, 'account') }]} /><PageHeading eyebrow="YOUR NOXERA / 01" title={language === 'fa' ? 'خوش آمدید.' : 'Welcome back.'} description={language === 'fa' ? 'حساب نمایشی شما؛ برای مرور سفارش‌ها و انتخاب‌ها.' : 'Your demo account, for orders and pieces you have saved.'} action={<span className="demo-account-pill"><span />{language === 'fa' ? 'حساب نمایشی' : 'Demo account'}</span>} />
-    <div className="account-overview"><div className="account-sidebar"><div className="account-user-mark"><UserRound size={23} /></div><span className="eyebrow">NOXERA MEMBER</span><h2>{language === 'fa' ? 'کاربر مهمان' : 'Guest member'}</h2><span>{language === 'fa' ? 'حساب آزمایشی' : 'Demo account'}</span><nav><Link className="active" to="/account"><CircleUserRound size={16} />{language === 'fa' ? 'نمای کلی' : 'Overview'}</Link><Link to="/account/orders"><PackageCheck size={16} />{t(language, 'orders')}</Link><Link to="/account/profile"><Settings2 size={16} />{t(language, 'profile')}</Link><Link to="/wishlist"><Heart size={16} />{t(language, 'wishlist')}</Link></nav><Link className="account-signout" to="/account/login"><LogOut size={15} />{language === 'fa' ? 'خروج از نمای نمایشی' : 'Exit demo view'}</Link></div>
-      <div className="account-main"><div className="account-stats"><div><span className="eyebrow">ORDERS</span><b>{orders.length.toLocaleString(language === 'fa'?'fa-IR':'en-US')}</b><small>{t(language, 'orders')}</small></div><div><span className="eyebrow">SAVED</span><b>{wishlist.length.toLocaleString(language === 'fa'?'fa-IR':'en-US')}</b><small>{t(language, 'wishlist')}</small></div><div><span className="eyebrow">MEMBER SINCE</span><b>2026</b><small>{language === 'fa' ? 'نسخه نمایشی' : 'Demo storefront'}</small></div></div>
-        {recentOrder && <section className="account-recent-order"><div className="account-section-heading"><div><span className="eyebrow">LATEST ACTIVITY</span><h2>{language === 'fa' ? 'سفارش اخیر' : 'Recent order'}</h2></div><TextLink to="/account/orders">{t(language, 'orders')}</TextLink></div><Link className="order-summary-row" to={`/account/orders/${recentOrder.id}`}><div className="order-mini-mark"><PackageCheck /></div><div><b>{recentOrder.id}</b><span>{new Intl.DateTimeFormat(language === 'fa'?'fa-IR':'en-GB',{dateStyle:'medium'}).format(new Date(recentOrder.date))} · {recentOrder.lines.length} {language === 'fa'?'قلم':'items'}</span></div><span className={`status-pill status-${recentOrder.status}`}>{statusName(language, recentOrder.status)}</span><b className="order-mini-total">{formatPrice(recentOrder.total,language)}</b><ArrowUpRight size={15} /></Link></section>}
-        <section className="account-quick-links"><div className="account-section-heading"><div><span className="eyebrow">KEEP EXPLORING</span><h2>{language === 'fa' ? 'راه‌های میان‌بر' : 'Quick access'}</h2></div></div><div><Link to="/products"><span>01</span><b>{t(language, 'products')}</b><ArrowUpRight /></Link><Link to="/compare"><span>02</span><b>{t(language, 'compare')}</b><ArrowUpRight /></Link><Link to="/contact"><span>03</span><b>{t(language, 'contact')}</b><ArrowUpRight /></Link></div></section>
-      </div></div>{recentProducts.length > 0 && <section className="account-recent-products"><div className="account-section-heading"><div><span className="eyebrow">RECENTLY VIEWED</span><h2>{language === 'fa' ? 'آخرین بازدیدها' : 'Recently viewed'}</h2></div></div><ProductGrid items={recentProducts} /></section>}</div>
+  const stats = [
+    { index: '01', eyebrow: 'ORDERS', value: orders.length.toLocaleString(fa ? 'fa-IR' : 'en-US'), label: t(language, 'orders') },
+    { index: '02', eyebrow: 'SAVED', value: wishlist.length.toLocaleString(fa ? 'fa-IR' : 'en-US'), label: t(language, 'wishlist') },
+    { index: '03', eyebrow: 'MEMBER SINCE', value: '2026', label: fa ? 'نسخه نمایشی' : 'Demo storefront' },
+  ]
+
+  useGSAP(() => {
+    const root = pageRef.current
+    if (!root) return
+    const mm = gsap.matchMedia()
+    mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, ({ conditions }) => {
+      const { reduceMotion } = conditions as { reduceMotion: boolean }
+      if (reduceMotion) return
+      const intro = gsap.timeline({ defaults: { ease: motionTokens.ease.editorial } })
+      intro.from('.account-hero-frame span', { autoAlpha: 0, duration: 0.45, stagger: 0.05, ease: motionTokens.ease.soft }, 0)
+      intro.from('.account-hero .eyebrow, .account-hero h1, .account-hero p, .account-hero-meta > *, .demo-account-pill', {
+        y: 18, autoAlpha: 0, duration: 0.7, stagger: motionTokens.stagger.editorial, ease: motionTokens.ease.settle,
+      }, 0.08)
+      intro.from('.account-sidebar, .account-stats > div, .account-recent-order, .account-quick-links, .account-recent-products', {
+        y: 22, autoAlpha: 0, duration: motionTokens.duration.reveal, stagger: 0.07, ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
+      }, 0.22)
+    }, root)
+    return () => mm.revert()
+  }, { scope: pageRef, dependencies: [language], revertOnUpdate: true })
+
+  return (
+    <div className="account-page account-dashboard page-gutter" ref={pageRef}>
+      <Breadcrumb items={[{ label: t(language, 'account') }]} />
+
+      <section className="account-hero" aria-labelledby="account-hero-title">
+        <div className="account-hero-frame" aria-hidden="true"><span /><span /><span /><span /></div>
+        <span className="eyebrow">YOUR NOXERA / 01</span>
+        <h1 id="account-hero-title">{fa ? 'خوش آمدید.' : 'Welcome back.'}</h1>
+        <p>{fa ? 'حساب نمایشی شما؛ برای مرور سفارش‌ها و انتخاب‌ها.' : 'Your demo account, for orders and pieces you have saved.'}</p>
+        <div className="account-hero-meta">
+          <span>{fa ? 'سفارش‌ها و علاقه‌مندی‌ها' : 'Orders and saved pieces'}</span>
+          <span>{fa ? 'بدون ورود واقعی' : 'No real sign-in'}</span>
+          <span>NOXERA / 2026</span>
+        </div>
+        <span className="demo-account-pill"><span />{fa ? 'حساب نمایشی' : 'Demo account'}</span>
+      </section>
+
+      <div className="account-overview">
+        <div className="account-sidebar">
+          <div className="account-user-mark"><UserRound size={23} /></div>
+          <span className="eyebrow">NOXERA MEMBER</span>
+          <h2>{fa ? 'کاربر مهمان' : 'Guest member'}</h2>
+          <span>{fa ? 'حساب آزمایشی' : 'Demo account'}</span>
+          <nav>
+            <Link className="active" to="/account"><CircleUserRound size={16} />{fa ? 'نمای کلی' : 'Overview'}</Link>
+            <Link to="/account/orders"><PackageCheck size={16} />{t(language, 'orders')}</Link>
+            <Link to="/account/profile"><Settings2 size={16} />{t(language, 'profile')}</Link>
+            <Link to="/wishlist"><Heart size={16} />{t(language, 'wishlist')}</Link>
+          </nav>
+          <Link className="account-signout" to="/account/login"><LogOut size={15} />{fa ? 'خروج از نمای نمایشی' : 'Exit demo view'}</Link>
+        </div>
+
+        <div className="account-main">
+          <div className="account-stats">
+            {stats.map((item) => (
+              <div key={item.index}>
+                <small>{item.index}</small>
+                <span className="eyebrow">{item.eyebrow}</span>
+                <b>{item.value}</b>
+                <em>{item.label}</em>
+              </div>
+            ))}
+          </div>
+
+          {recentOrder && (
+            <section className="account-recent-order">
+              <div className="account-section-heading">
+                <div>
+                  <span className="eyebrow">LATEST ACTIVITY</span>
+                  <h2>{fa ? 'سفارش اخیر' : 'Recent order'}</h2>
+                </div>
+                <TextLink to="/account/orders">{t(language, 'orders')}</TextLink>
+              </div>
+              <Link className="order-summary-row" to={`/account/orders/${recentOrder.id}`}>
+                <div className="order-mini-mark"><PackageCheck /></div>
+                <div>
+                  <b>{recentOrder.id}</b>
+                  <span>{new Intl.DateTimeFormat(fa ? 'fa-IR' : 'en-GB', { dateStyle: 'medium' }).format(new Date(recentOrder.date))} · {recentOrder.lines.length} {fa ? 'قلم' : 'items'}</span>
+                </div>
+                <span className={`status-pill status-${recentOrder.status}`}>{statusName(language, recentOrder.status)}</span>
+                <b className="order-mini-total">{formatPrice(recentOrder.total, language)}</b>
+                <ArrowUpRight size={15} />
+              </Link>
+            </section>
+          )}
+
+          <section className="account-quick-links">
+            <div className="account-section-heading">
+              <div>
+                <span className="eyebrow">KEEP EXPLORING</span>
+                <h2>{fa ? 'راه‌های میان‌بر' : 'Quick access'}</h2>
+              </div>
+            </div>
+            <div>
+              <Link to="/products"><span>01</span><b>{t(language, 'products')}</b><ArrowUpRight /></Link>
+              <Link to="/compare"><span>02</span><b>{t(language, 'compare')}</b><ArrowUpRight /></Link>
+              <Link to="/contact"><span>03</span><b>{t(language, 'contact')}</b><ArrowUpRight /></Link>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {recentProducts.length > 0 && (
+        <section className="account-recent-products">
+          <div className="account-section-heading">
+            <div>
+              <span className="eyebrow">RECENTLY VIEWED</span>
+              <h2>{fa ? 'آخرین بازدیدها' : 'Recently viewed'}</h2>
+            </div>
+          </div>
+          <ProductGrid items={recentProducts} />
+        </section>
+      )}
+    </div>
+  )
 }
 
 function ProfilePage() {
