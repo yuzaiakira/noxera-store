@@ -175,9 +175,63 @@ function DashboardPage() {
 
 function ProfilePage() {
   const language = useStore((s) => s.language)
-  const [form, setForm] = useState({ name: language === 'fa' ? 'کاربر مهمان' : 'Guest member', email: '', phone: '' })
+  const pageRef = useRef<HTMLDivElement>(null)
+  const fa = language === 'fa'
+  const [form, setForm] = useState({ name: fa ? 'کاربر مهمان' : 'Guest member', email: '', phone: '' })
   const [saved, setSaved] = useState(false)
-  return <div className="account-page page-gutter"><Breadcrumb items={[{ label: t(language, 'account'), to: '/account' }, { label: t(language, 'profile') }]} /><PageHeading eyebrow="YOUR DETAILS / 02" title={t(language, 'profile')} description={language === 'fa' ? 'اطلاعات این فرم ذخیره نمی‌شوند و فقط برای نمایش تجربه کاربری هستند.' : 'This form is for the demo experience only and does not save your details.'} /><div className="profile-layout"><AccountNavigation active="profile" /><form className="profile-form" onSubmit={(event) => { event.preventDefault(); setSaved(true) }}><span className="eyebrow">PERSONAL INFORMATION</span><label className="form-field"><span>{t(language, 'formName')}</span><input value={form.name} onChange={(e) => setForm({...form,name:e.target.value})} autoComplete="name" /></label><label className="form-field"><span>{t(language, 'formEmail')}</span><input type="email" value={form.email} onChange={(e) => setForm({...form,email:e.target.value})} autoComplete="email" placeholder="name@example.com" /></label><label className="form-field"><span>{t(language, 'formPhone')}</span><input value={form.phone} onChange={(e) => setForm({...form,phone:e.target.value})} inputMode="tel" autoComplete="tel" placeholder="0912 345 6789" /></label><Button type="submit">{saved ? (language === 'fa' ? 'ثبت نمایشی شد' : 'Saved in demo') : (language === 'fa' ? 'ذخیره نمایشی' : 'Save demo details')}<Check size={15} /></Button><small className="profile-note">{t(language, 'demo')}</small></form></div></div>
+
+  useGSAP(() => {
+    const root = pageRef.current
+    if (!root) return
+    const mm = gsap.matchMedia()
+    mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, ({ conditions }) => {
+      const { reduceMotion } = conditions as { reduceMotion: boolean }
+      if (reduceMotion) return
+      const intro = gsap.timeline({ defaults: { ease: motionTokens.ease.editorial } })
+      intro.from('.account-hero-frame span', { autoAlpha: 0, duration: 0.45, stagger: 0.05, ease: motionTokens.ease.soft }, 0)
+      intro.from('.account-hero .eyebrow, .account-hero h1, .account-hero p, .account-hero-meta > *', {
+        y: 18, autoAlpha: 0, duration: 0.7, stagger: motionTokens.stagger.editorial, ease: motionTokens.ease.settle,
+      }, 0.08)
+      intro.from('.account-nav-card, .profile-form > *', {
+        y: 18, autoAlpha: 0, duration: motionTokens.duration.reveal, stagger: 0.05, ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
+      }, 0.22)
+    }, root)
+    return () => mm.revert()
+  }, { scope: pageRef, dependencies: [language], revertOnUpdate: true })
+
+  return (
+    <div className="account-page profile-page page-gutter" ref={pageRef}>
+      <Breadcrumb items={[{ label: t(language, 'account'), to: '/account' }, { label: t(language, 'profile') }]} />
+
+      <section className="account-hero" aria-labelledby="profile-hero-title">
+        <div className="account-hero-frame" aria-hidden="true"><span /><span /><span /><span /></div>
+        <span className="eyebrow">YOUR DETAILS / 02</span>
+        <h1 id="profile-hero-title">{t(language, 'profile')}</h1>
+        <p>{fa ? 'اطلاعات این فرم ذخیره نمی‌شوند و فقط برای نمایش تجربه کاربری هستند.' : 'This form is for the demo experience only and does not save your details.'}</p>
+        <div className="account-hero-meta">
+          <span>{fa ? 'نام، ایمیل و شماره همراه' : 'Name, email and mobile'}</span>
+          <span>{fa ? 'بدون ذخیره واقعی' : 'Nothing is stored'}</span>
+          <span>NOXERA / 02</span>
+        </div>
+      </section>
+
+      <div className="profile-layout">
+        <AccountNavigation active="profile" />
+        <form className="profile-form" onSubmit={(event) => { event.preventDefault(); setSaved(true) }}>
+          <div className="profile-form-heading">
+            <span className="eyebrow">PERSONAL INFORMATION</span>
+            <h2>{fa ? 'اطلاعات شخصی' : 'Personal details'}</h2>
+            <p>{fa ? 'برای دیدن جریان فرم، فیلدها را پر کنید و ذخیره نمایشی را بزنید.' : 'Fill the fields and save to preview the intended profile flow.'}</p>
+          </div>
+          <label className="form-field"><span>{t(language, 'formName')}</span><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoComplete="name" /></label>
+          <label className="form-field"><span>{t(language, 'formEmail')}</span><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" placeholder="name@example.com" /></label>
+          <label className="form-field"><span>{t(language, 'formPhone')}</span><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" autoComplete="tel" placeholder="0912 345 6789" /></label>
+          <Button type="submit">{saved ? (fa ? 'ثبت نمایشی شد' : 'Saved in demo') : (fa ? 'ذخیره نمایشی' : 'Save demo details')}<Check size={15} /></Button>
+          <small className="profile-note">{t(language, 'demo')}</small>
+        </form>
+      </div>
+    </div>
+  )
 }
 
 function OrdersPage() {

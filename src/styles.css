@@ -777,12 +777,57 @@ html[dir="ltr"] .account-hero {
   .account-stats > div, .account-quick-links a, .order-summary-row { transition: none; }
   .account-stats > div:hover, .account-quick-links a:hover { transform: none; }
 }
-.profile-layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 30px; align-items: start; }
-.account-nav-card { display: grid; gap: 2px; padding: 9px; border: 1px solid var(--line); background: #101216; }
-.profile-form { max-width: 700px; display: grid; gap: 15px; padding: 23px; border: 1px solid var(--line); background: #101216; }
-.profile-form .eyebrow { margin: 0 0 2px; }
-.profile-form .button { width: fit-content; min-width: 130px; }
-.profile-note { color: #858991; font-size: 8px; }
+.profile-page { padding-bottom: 28px; }
+.profile-layout { display: grid; grid-template-columns: 268px minmax(0,1fr); gap: 18px; align-items: start; }
+.account-nav-card {
+  display: grid;
+  gap: 4px;
+  padding: 16px 12px;
+  border: 1px solid rgba(198,168,117,.22);
+  background: linear-gradient(180deg,rgba(198,168,117,.05),transparent 48%),#101216;
+}
+.profile-form {
+  display: grid;
+  gap: 16px;
+  padding: clamp(22px,3vw,34px);
+  border: 1px solid rgba(198,168,117,.22);
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(198,168,117,.1),transparent 42%),
+    #101216;
+}
+html[dir="ltr"] .profile-form {
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(198,168,117,.1),transparent 42%),
+    #101216;
+}
+.profile-form-heading h2 { margin: 0; font-size: clamp(22px,2.2vw,28px); font-weight: 500; letter-spacing: -.03em; }
+.profile-form-heading p { margin: 10px 0 4px; color: #b7b1a6; font-size: 13px; line-height: 1.85; }
+.profile-form .form-field { gap: 7px; color: #d5d1c8; font-size: 12px; }
+.profile-form .form-field input {
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 14px;
+  border: 1px solid rgba(198,168,117,.22);
+  outline: 0;
+  color: var(--ink);
+  background: #090a0d;
+  font-size: 13px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.profile-form .form-field input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(198,168,117,.12);
+}
+.profile-form .button { width: fit-content; min-width: 168px; margin-top: 4px; }
+.profile-note {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid rgba(198,168,117,.22);
+  color: #c9c2b4;
+  background: rgba(198,168,117,.05);
+  font-size: 13px;
+  line-height: 1.85;
+}
 .order-list-panel { display: grid; gap: 8px; }
 .order-list-row { min-height: 95px; display: grid; grid-template-columns: 65px minmax(0,1fr) auto auto 17px; align-items: center; gap: 13px; padding: 10px; border: 1px solid var(--line); background: #101216; }
 .order-list-art { width: 65px; height: 65px; overflow: hidden; background: #191b1f; }
@@ -1471,7 +1516,17 @@ html[dir="ltr"] .shipping-timeline {
   .account-quick-links a { min-height: 84px; padding: 14px; }
   .account-quick-links a > b { font-size: 15px; }
   .account-recent-products { margin-top: 28px; }
-  .profile-layout { grid-template-columns: 1fr; gap: 12px; }.account-nav-card { grid-template-columns: repeat(4,1fr); padding: 5px; }.account-nav-card a { min-height: 34px; justify-content: center; gap: 4px; padding: 0 3px; font-size: 7px; }.account-nav-card a svg { width: 12px; }.profile-form { padding: 14px; }.order-list-row { grid-template-columns: 48px minmax(0,1fr) auto; gap: 7px; min-height: 75px; padding: 7px; }.order-list-art { width: 48px; height: 48px; }.order-list-row .status-pill { grid-column: 2; justify-self: start; }.order-list-row > strong { grid-column: 3; grid-row: 1 / span 2; font-size: 8px; }.order-list-row > svg { display: none; }.order-list-main b { font-size: 9px; }.order-list-main > span:last-child { font-size: 7px; }.order-detail-layout { grid-template-columns: 1fr; }.order-detail-card { padding: 13px; }.order-item-line { gap: 7px; }.order-item-line > img { width: 45px; height: 45px; }.order-item-line b { font-size: 9px; }.order-item-line strong { font-size: 8px; }
+  .profile-layout { grid-template-columns: 1fr; gap: 12px; }
+  .account-nav-card { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 10px; }
+  .account-nav-card a { min-height: 44px; justify-content: flex-start; gap: 8px; padding: 8px 10px; font-size: 12px; }
+  .account-nav-card a svg { width: 15px; }
+  .profile-form { padding: 18px 14px; }
+  .profile-form .form-field { font-size: 12px; }
+  .profile-form .form-field input { min-height: 46px; font-size: 13px; }
+  .profile-form .button { width: 100%; }
+  .profile-note { font-size: 12px; }
+  .profile-form-heading h2 { font-size: 22px; }
+  .profile-form-heading p { font-size: 12px; }.order-list-row { grid-template-columns: 48px minmax(0,1fr) auto; gap: 7px; min-height: 75px; padding: 7px; }.order-list-art { width: 48px; height: 48px; }.order-list-row .status-pill { grid-column: 2; justify-self: start; }.order-list-row > strong { grid-column: 3; grid-row: 1 / span 2; font-size: 8px; }.order-list-row > svg { display: none; }.order-list-main b { font-size: 9px; }.order-list-main > span:last-child { font-size: 7px; }.order-detail-layout { grid-template-columns: 1fr; }.order-detail-card { padding: 13px; }.order-item-line { gap: 7px; }.order-item-line > img { width: 45px; height: 45px; }.order-item-line b { font-size: 9px; }.order-item-line strong { font-size: 8px; }
   .about-hero { height: min(640px,78svh); min-height: 540px; margin-inline: 12px; align-items: stretch; }
   .about-hero-art img { height: 112%; object-position: center 28%; }
   .about-hero-shade { background: linear-gradient(0deg,rgba(6,7,9,.97) 0%,rgba(6,7,9,.72) 38%,rgba(6,7,9,.12) 100%); }
