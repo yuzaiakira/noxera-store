@@ -228,29 +228,93 @@ function ContactPage() {
 
 function FaqPage() {
   const language = useStore((s) => s.language)
+  const pageRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(0)
-  const fa = [
-    ['سفارش‌ها چطور ثبت می‌شوند؟','در این نسخه، ثبت سفارش کاملاً نمایشی است و هیچ پرداخت واقعی یا ارسال خودکاری انجام نمی‌شود.'],
-    ['قیمت‌ها به چه واحدی هستند؟','قیمت‌های فروشگاه فارسی بر اساس تومان نمایش داده می‌شوند. قیمت و تخفیف‌ها نمونه هستند.'],
-    ['ارسال به شهرهای دیگر دارید؟','در تجربه واقعی، مقصدهای ارسال می‌توانند سراسر ایران را پوشش دهند. در این دموی فرانت‌اند، نشانی ذخیره یا ارسال نمی‌شود.'],
-    ['چطور محصول را مقایسه کنم؟','نماد مقایسه کنار کارت محصول را انتخاب کنید. می‌توانید تا چهار محصول را در صفحه مقایسه کنار هم ببینید.'],
-    ['می‌توانم محصول را بازگردانم؟','سیاست نمونه بازگشت تا هفت روز پس از تحویل و با بسته‌بندی سالم را در نظر می‌گیرد؛ اجرای آن در نسخه نمایشی وجود ندارد.'],
-    ['اطلاعات حساب یا پرداخت ذخیره می‌شوند؟','گذرواژه یا اطلاعات کارت بانکی هرگز در این نمونه ذخیره نمی‌شود. فرم‌های حساب و پرداخت فقط نمایشی‌اند.'],
-    ['کد تخفیف چگونه کار می‌کند؟','کد NOXERA10 در سبد خرید ده درصد تخفیف آزمایشی روی مبلغ کالاها اعمال می‌کند.'],
-    ['چطور با پشتیبانی تماس بگیرم؟','از فرم تماس همین سایت استفاده کنید. در این نسخه، پیام فرم به سرویس واقعی فرستاده نمی‌شود.'],
+  const isFa = language === 'fa'
+  const rows = isFa ? [
+    ['سفارش‌ها چطور ثبت می‌شوند؟', 'در این نسخه، ثبت سفارش کاملاً نمایشی است و هیچ پرداخت واقعی یا ارسال خودکاری انجام نمی‌شود.'],
+    ['قیمت‌ها به چه واحدی هستند؟', 'قیمت‌های فروشگاه فارسی بر اساس تومان نمایش داده می‌شوند. قیمت و تخفیف‌ها نمونه هستند.'],
+    ['ارسال به شهرهای دیگر دارید؟', 'در تجربه واقعی، مقصدهای ارسال می‌توانند سراسر ایران را پوشش دهند. در این دموی فرانت‌اند، نشانی ذخیره یا ارسال نمی‌شود.'],
+    ['چطور محصول را مقایسه کنم؟', 'نماد مقایسه کنار کارت محصول را انتخاب کنید. می‌توانید تا چهار محصول را در صفحه مقایسه کنار هم ببینید.'],
+    ['می‌توانم محصول را بازگردانم؟', 'سیاست نمونه بازگشت تا هفت روز پس از تحویل و با بسته‌بندی سالم را در نظر می‌گیرد؛ اجرای آن در نسخه نمایشی وجود ندارد.'],
+    ['اطلاعات حساب یا پرداخت ذخیره می‌شوند؟', 'گذرواژه یا اطلاعات کارت بانکی هرگز در این نمونه ذخیره نمی‌شود. فرم‌های حساب و پرداخت فقط نمایشی‌اند.'],
+    ['کد تخفیف چگونه کار می‌کند؟', 'کد NOXERA10 در سبد خرید ده درصد تخفیف آزمایشی روی مبلغ کالاها اعمال می‌کند.'],
+    ['چطور با پشتیبانی تماس بگیرم؟', 'از فرم تماس همین سایت استفاده کنید. در این نسخه، پیام فرم به سرویس واقعی فرستاده نمی‌شود.'],
+  ] : [
+    ['How are orders placed?', 'Orders are simulated in this version. No real payment is taken and nothing is automatically shipped.'],
+    ['What currency is used?', 'The Persian storefront uses toman. Prices and discounts are sample data.'],
+    ['Do you deliver to other cities?', 'A real service could cover destinations across Iran. In this frontend demo, addresses are not saved or transmitted.'],
+    ['How do I compare products?', 'Use the compare icon on a product card. You can view up to four pieces side by side.'],
+    ['Can I return a product?', 'The sample policy allows seven days after delivery with the original packaging; this frontend does not process returns.'],
+    ['Are account or payment details saved?', 'Passwords and card details are never stored in this demo. Account and checkout forms are simulated.'],
+    ['How does the discount code work?', 'NOXERA10 applies a simulated 10% discount to products in your bag.'],
+    ['How can I reach support?', 'Use the contact form on this site. In this version, messages are not sent to a live service.'],
   ]
-  const en = [
-    ['How are orders placed?','Orders are simulated in this version. No real payment is taken and nothing is automatically shipped.'],
-    ['What currency is used?','The Persian storefront uses toman. Prices and discounts are sample data.'],
-    ['Do you deliver to other cities?','A real service could cover destinations across Iran. In this frontend demo, addresses are not saved or transmitted.'],
-    ['How do I compare products?','Use the compare icon on a product card. You can view up to four pieces side by side.'],
-    ['Can I return a product?','The sample policy allows seven days after delivery with the original packaging; this frontend does not process returns.'],
-    ['Are account or payment details saved?','Passwords and card details are never stored in this demo. Account and checkout forms are simulated.'],
-    ['How does the discount code work?','NOXERA10 applies a simulated 10% discount to products in your bag.'],
-    ['How can I reach support?','Use the contact form on this site. In this version, messages are not sent to a live service.'],
-  ]
-  const rows = language==='fa'?fa:en
-  return <div className="info-page page-gutter"><Breadcrumb items={[{label:t(language,'faq')}]} /><PageHeading eyebrow="GOOD QUESTIONS" title={language==='fa'?'پاسخ‌ها، کوتاه و روشن.':'Answers, clearly given.'} description={language==='fa'?'چند پاسخ درباره انتخاب محصول، سفارش و تجربه نمایشی نُکسرا.':'A few answers about products, orders and the Noxera demo experience.'} /><div className="faq-layout"><aside className="faq-aside"><span className="eyebrow">FAQ / 01 — 08</span><h2>{language==='fa'?'سؤال دیگری دارید؟':'Still have a question?'}</h2><p>{language==='fa'?'برای پاسخ شخصی‌تر، با ما در تماس باشید.':'For a more personal answer, get in touch.'}</p><Link className="button button-outline" to="/contact">{t(language,'contact')}<DirectionArrow lang={language} diagonal /></Link></aside><div className="faq-list">{rows.map(([question,answer],index)=><div className={`faq-item ${open===index?'faq-open':''}`} key={question}><button onClick={()=>setOpen(open===index?-1:index)} aria-expanded={open===index}><span>{String(index+1).padStart(2,'0')}</span><b>{question}</b><ChevronDown size={18}/></button><AnimatePresence initial={false}>{open===index&&<motion.div className="faq-answer" initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}}><p>{answer}</p></motion.div>}</AnimatePresence></div>)}</div></div></div>
+
+  useGSAP(() => {
+    const root = pageRef.current
+    if (!root) return
+    const mm = gsap.matchMedia()
+    mm.add({ reduceMotion: '(prefers-reduced-motion: reduce)' }, ({ conditions }) => {
+      const { reduceMotion } = conditions as { reduceMotion: boolean }
+      if (reduceMotion) return
+      const intro = gsap.timeline({ defaults: { ease: motionTokens.ease.editorial } })
+      intro.from('.faq-hero-frame span', { autoAlpha: 0, duration: 0.45, stagger: 0.05, ease: motionTokens.ease.soft }, 0)
+      intro.from('.faq-hero .eyebrow, .faq-hero h1, .faq-hero p, .faq-hero-meta > *', {
+        y: 18, autoAlpha: 0, duration: 0.7, stagger: motionTokens.stagger.editorial, ease: motionTokens.ease.settle,
+      }, 0.08)
+      intro.from('.faq-aside, .faq-item', {
+        y: 22, autoAlpha: 0, duration: motionTokens.duration.reveal, stagger: 0.05, ease: motionTokens.ease.settle, clearProps: 'transform,visibility',
+      }, 0.22)
+    }, root)
+    return () => mm.revert()
+  }, { scope: pageRef, dependencies: [language], revertOnUpdate: true })
+
+  return (
+    <div className="info-page faq-page page-gutter" ref={pageRef}>
+      <Breadcrumb items={[{ label: t(language, 'faq') }]} />
+
+      <section className="faq-hero" aria-labelledby="faq-hero-title">
+        <div className="faq-hero-frame" aria-hidden="true"><span /><span /><span /><span /></div>
+        <span className="eyebrow">GOOD QUESTIONS</span>
+        <h1 id="faq-hero-title">{isFa ? 'پاسخ‌ها، کوتاه و روشن.' : 'Answers, clearly given.'}</h1>
+        <p>{isFa ? 'چند پاسخ درباره انتخاب محصول، سفارش و تجربه نمایشی نُکسرا.' : 'A few answers about products, orders and the Noxera demo experience.'}</p>
+        <div className="faq-hero-meta">
+          <span>{isFa ? '۸ پرسش پرتکرار' : '8 common questions'}</span>
+          <span>{isFa ? 'پاسخ کوتاه و خوانا' : 'Short, readable answers'}</span>
+          <span>{isFa ? 'نسخه نمایشی فروشگاه' : 'Demo storefront'}</span>
+        </div>
+      </section>
+
+      <div className="faq-layout">
+        <aside className="faq-aside">
+          <span className="eyebrow">FAQ / 01 — 08</span>
+          <h2>{isFa ? 'سؤال دیگری دارید؟' : 'Still have a question?'}</h2>
+          <p>{isFa ? 'برای پاسخ شخصی‌تر، با ما در تماس باشید یا مسیر ارسال و بازگشت را ببینید.' : 'For a more personal answer, get in touch or review the sample delivery notes.'}</p>
+          <Link className="button button-primary" to="/contact">{t(language, 'contact')}<DirectionArrow lang={language} diagonal /></Link>
+          <Link className="faq-aside-link" to="/shipping">{t(language, 'shippingInfo')}<DirectionArrow lang={language} diagonal /></Link>
+        </aside>
+        <div className="faq-list">
+          {rows.map(([question, answer], index) => (
+            <div className={`faq-item${open === index ? ' faq-open' : ''}`} key={question}>
+              <button type="button" onClick={() => setOpen(open === index ? -1 : index)} aria-expanded={open === index}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <b>{question}</b>
+                <ChevronDown size={18} />
+              </button>
+              <AnimatePresence initial={false}>
+                {open === index && (
+                  <motion.div className="faq-answer" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+                    <p>{answer}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function ShippingPage() {
