@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpLeft, ArrowUpRight, ChevronDown, Coffee, Heart, Languages, Menu, Scale, Search, ShoppingBag, UserRound, X } from 'lucide-react'
+import { ArrowUpLeft, ArrowUpRight, ChevronDown, Coffee, Heart, Instagram, Languages, Linkedin, Menu, Scale, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { categories } from '../data/catalog'
@@ -81,6 +81,10 @@ function SearchForm({ language, query, setQuery, onSubmit }: { language: 'fa' | 
   return <form className="search-form" onSubmit={onSubmit} role="search"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t(language, 'searchPlaceholder')} aria-label={t(language, 'search')} /><button type="submit" aria-label={t(language, 'search')}>{language === 'fa' ? 'جست‌وجو' : 'Search'}</button></form>
 }
 
+function TelegramIcon() {
+  return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.4 4.6 3.8 11.3c-.9.3-.8 1.5.1 1.7l4.6 1.4 1.8 5.4c.3.8 1.2 1 1.7.4l2.5-2.8 4.7 3.5c.6.5 1.5.1 1.7-.6l2.3-14.4c.2-1-.8-1.7-1.8-1.3Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="m8.4 14.3 8.9-6.5-6.7 7.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+}
+
 export function Footer() {
   const language = useStore((s) => s.language)
   const [email, setEmail] = useState('')
@@ -91,7 +95,7 @@ export function Footer() {
     { title: language === 'fa' ? 'راهنما' : 'Help', rows: [[t(language, 'contact'), '/contact'], [t(language, 'faq'), '/faq'], [t(language, 'shippingInfo'), '/shipping'], [t(language, 'account'), '/account'], [t(language, 'login'), '/account/login']] },
     { title: language === 'fa' ? 'نُکسرا' : 'Noxera', rows: [[t(language, 'about'), '/about'], [t(language, 'terms'), '/terms'], [t(language, 'privacy'), '/privacy']] },
   ]
-  return <footer className="site-footer"><div className="footer-top page-gutter"><div className="footer-brand"><Link className="brand-lockup" to="/"><span className="brand-symbol" aria-hidden="true">N</span><span>NOXERA</span><i aria-hidden="true" /></Link><p>{language === 'fa' ? 'فناوری خوب، انتخابی آگاهانه است.' : 'Good technology is a considered choice.'}</p><div className="footer-social"><a href="https://instagram.com" rel="noreferrer">ig<span className="sr-only"> Instagram</span></a><a href="https://t.me" rel="noreferrer">tg<span className="sr-only"> Telegram</span></a><a href="https://linkedin.com" rel="noreferrer">in<span className="sr-only"> LinkedIn</span></a></div></div>
+  return <footer className="site-footer"><div className="footer-top page-gutter"><div className="footer-brand"><Link className="brand-lockup" to="/"><span className="brand-symbol" aria-hidden="true">N</span><span>NOXERA</span><i aria-hidden="true" /></Link><p>{language === 'fa' ? 'فناوری خوب، انتخابی آگاهانه است.' : 'Good technology is a considered choice.'}</p><div className="footer-social"><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={15} aria-hidden="true" /></a><a href="https://t.me" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><TelegramIcon /></a><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={15} aria-hidden="true" /></a></div></div>
       <div className="footer-links">{links.map((group) => <div key={group.title}><h2>{group.title}</h2>{group.rows.map(([label, href]) => <Link key={href} to={href}>{label}</Link>)}</div>)}</div>
       <div className="footer-news"><span className="eyebrow">NOXERA LETTER</span><h2>{t(language, 'newsletter')}</h2><p>{language === 'fa' ? 'محصولات تازه، راهنمای انتخاب و داستان‌های کوتاه. فقط گاهی.' : 'New pieces, thoughtful guides and small stories. Only now and then.'}</p><form onSubmit={subscribe}><label className="sr-only" htmlFor="newsletter-email">{t(language, 'email')}</label><input id="newsletter-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t(language, 'email')} required /><button type="submit" aria-label={t(language, 'subscribe')}>{subscribed ? '✓' : (language === 'fa' ? 'عضویت' : 'Join')}</button></form>{subscribed && <span className="newsletter-success">{language === 'fa' ? 'ثبت نمایشی شد؛ ایمیلی ارسال نشد.' : 'Demo signup stored locally; no email was sent.'}</span>}</div>
     </div><div className="footer-bottom page-gutter"><span>© ۲۰۲۶ NOXERA STUDIO</span><p className="copyright" aria-label="Made with love and a little coffee by Akira.">Made with <Heart className="copyright-heart" size={13} fill="currentColor" aria-hidden="true" /> and a little <Coffee className="copyright-coffee" size={13} aria-hidden="true" /> by <a href="https://yuzaiakira.github.io" target="_blank" rel="noopener noreferrer">Akira</a>.</p><span>Tehran · 35°41′N</span></div></footer>

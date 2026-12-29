@@ -148,8 +148,13 @@ html[dir="ltr"] .text-link:hover .text-link-arrow { transform: translateX(2px); 
 .footer-top { display: grid; grid-template-columns: 1.15fr 1.65fr 1fr; gap: clamp(35px,8vw,140px); max-width: var(--content); margin: auto; padding-block: 56px 58px; }
 .footer-brand p { max-width: 210px; margin: 17px 0 20px; color: var(--muted); font-size: 11px; }
 .footer-social { display: flex; gap: 8px; direction: ltr; }
-.footer-social a { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: #b8bbc0; font: 600 9px 'DM Sans',sans-serif; }
-.footer-social a:hover { color: var(--gold); border-color: var(--gold); }
+.footer-social a { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(198,168,117,.28); border-radius: 50%; color: #d8d0c2; background: rgba(198,168,117,.05); transition: color .22s var(--motion-ease-out), border-color .22s var(--motion-ease-out), background .22s var(--motion-ease-out), transform .22s var(--motion-ease-out); }
+.footer-social a:hover { color: #15130e; border-color: var(--gold); background: var(--gold); transform: translateY(-2px); }
+.footer-social svg { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .footer-social a { transition: none; }
+  .footer-social a:hover { transform: none; }
+}
 .footer-links { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
 .footer-links h2 { margin: 0 0 13px; font-size: 11px; font-weight: 600; }
 .footer-links a { display: block; width: fit-content; margin: 7px 0; color: var(--muted); font-size: 10px; }
