@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpLeft, ArrowUpRight, ChevronDown, Heart, Languages, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
+import { ArrowUpLeft, ArrowUpRight, ChevronDown, Heart, Languages, Menu, Scale, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { categories } from '../data/catalog'
@@ -11,6 +11,7 @@ export function Header() {
   const setLanguage = useStore((s) => s.setLanguage)
   const cart = useStore((s) => s.cart)
   const wishlist = useStore((s) => s.wishlist)
+  const compare = useStore((s) => s.compare)
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
@@ -60,6 +61,7 @@ export function Header() {
           <button className="icon-button language-button" onClick={toggleLanguage}><Languages size={18} aria-hidden="true" /><span>{language === 'fa' ? 'EN' : 'فا'}</span><span className="sr-only">{language === 'fa' ? 'Switch language to English' : 'تغییر زبان به فارسی'}</span></button>
           <Link className="icon-button header-account" to="/account" aria-label={t(language, 'account')}><UserRound size={19} /></Link>
           <Link className="icon-button header-saved" to="/wishlist" aria-label={t(language, 'wishlist')}><Heart size={19} />{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
+          <Link className="icon-button header-compare" to="/compare" aria-label={`${t(language, 'compare')}, ${compare.length}`}><Scale size={19} />{compare.length > 0 && <b>{compare.length}</b>}</Link>
           <Link className={`icon-button header-bag${bagBump ? ' is-bumped' : ''}`} to="/cart" aria-label={`${t(language, 'cart')}, ${count}`}><ShoppingBag size={19} />{count > 0 && <b>{count}</b>}</Link>
           <button className="icon-button mobile-search-trigger" onClick={() => setSearchOpen((v) => !v)} aria-label={t(language, 'search')}><Search size={19} /></button>
         </div>
@@ -69,7 +71,7 @@ export function Header() {
       </motion.div>}</AnimatePresence>
       <AnimatePresence>{mobileOpen && <motion.nav className="mobile-nav" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .2 }} aria-label={language === 'fa' ? 'منوی اصلی' : 'Main navigation'}>
         <div className="mobile-nav-links page-gutter"><Link onClick={() => setMobileOpen(false)} to="/products">{t(language, 'products')}<span>01</span></Link>{categories.slice(0, 6).map((c, i) => <Link onClick={() => setMobileOpen(false)} key={c.id} to={`/category/${c.id}`}>{language === 'fa' ? c.fa : c.en}<span>{String(i + 2).padStart(2, '0')}</span></Link>)}<Link onClick={() => setMobileOpen(false)} to="/offers">{t(language, 'offers')}<span>08</span></Link></div>
-        <div className="mobile-nav-foot page-gutter"><Link onClick={() => setMobileOpen(false)} to="/account">{t(language, 'account')}</Link><Link onClick={() => setMobileOpen(false)} to="/account/login">{t(language, 'login')}</Link><button onClick={toggleLanguage}><Languages size={16} />{language === 'fa' ? 'English' : 'فارسی'}</button></div>
+        <div className="mobile-nav-foot page-gutter"><Link onClick={() => setMobileOpen(false)} to="/account">{t(language, 'account')}</Link><Link onClick={() => setMobileOpen(false)} to="/compare">{t(language, 'compare')}</Link><Link onClick={() => setMobileOpen(false)} to="/account/login">{t(language, 'login')}</Link><button onClick={toggleLanguage}><Languages size={16} />{language === 'fa' ? 'English' : 'فارسی'}</button></div>
       </motion.nav>}</AnimatePresence>
       <div className="header-search-desktop page-gutter"><SearchForm language={language} query={query} setQuery={setQuery} onSubmit={goSearch} /></div>
   </header>
