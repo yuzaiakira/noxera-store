@@ -450,7 +450,7 @@ html[dir="rtl"] .campaign-tile-light::after { background: linear-gradient(270deg
 .filter-sidebar { display: block; }
 .catalog-layout { display: grid; grid-template-columns: 218px minmax(0,1fr); gap: 28px; }
 .catalog-layout > .product-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.filter-panel { padding: 17px 14px 15px 0; border-inline-end: 1px solid var(--line); }
+.filter-panel { padding-block: 17px 15px; padding-inline: 0 14px; border-inline-end: 1px solid var(--line); }
 .filter-panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .filter-panel-heading .eyebrow { margin: 0; font-size: 8px; }
 .filter-panel-heading button { padding: 2px 0; border: 0; color: var(--gold-light); background: none; font-size: 9px; }
@@ -471,7 +471,8 @@ html[dir="rtl"] .campaign-tile-light::after { background: linear-gradient(270deg
 .catalog-no-results h2 { margin: 0; font-size: 24px; font-weight: 500; }
 .catalog-no-results p { color: var(--muted); font-size: 11px; }
 .filter-overlay { position: fixed; z-index: 40; inset: 0; background: rgba(0,0,0,.62); }
-.filter-drawer { position: absolute; inset-block: 0; inset-inline-start: 0; width: min(420px,90vw); overflow: auto; padding: 20px; background: #101216; box-shadow: 0 0 60px rgba(0,0,0,.4); }
+.filter-drawer { position: absolute; inset-block: 0; inset-inline-start: 0; width: min(420px,90vw); overflow: auto; padding: 20px 22px 24px; background: #101216; box-shadow: 0 0 60px rgba(0,0,0,.4); }
+.filter-drawer .filter-panel { padding: 4px 0 8px; border-inline-end: 0; }
 .filter-drawer-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .filter-drawer-top h2 { margin: 0; font-size: 22px; font-weight: 500; }
 .category-hero { position: relative; min-height: 340px; overflow: hidden; margin-block: 22px 28px; background: #111317; }
