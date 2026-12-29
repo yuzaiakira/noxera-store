@@ -58,7 +58,7 @@ export function Header() {
         </nav>
         <div className="header-actions">
           <button className="icon-button language-button" onClick={toggleLanguage}><Languages size={18} aria-hidden="true" /><span>{language === 'fa' ? 'EN' : 'فا'}</span><span className="sr-only">{language === 'fa' ? 'Switch language to English' : 'تغییر زبان به فارسی'}</span></button>
-          <Link className="icon-button header-account" to="/account/login" aria-label={t(language, 'account')}><UserRound size={19} /></Link>
+          <Link className="icon-button header-account" to="/account" aria-label={t(language, 'account')}><UserRound size={19} /></Link>
           <Link className="icon-button header-saved" to="/wishlist" aria-label={t(language, 'wishlist')}><Heart size={19} />{wishlist.length > 0 && <b>{wishlist.length}</b>}</Link>
           <Link className={`icon-button header-bag${bagBump ? ' is-bumped' : ''}`} to="/cart" aria-label={`${t(language, 'cart')}, ${count}`}><ShoppingBag size={19} />{count > 0 && <b>{count}</b>}</Link>
           <button className="icon-button mobile-search-trigger" onClick={() => setSearchOpen((v) => !v)} aria-label={t(language, 'search')}><Search size={19} /></button>
@@ -69,7 +69,7 @@ export function Header() {
       </motion.div>}</AnimatePresence>
       <AnimatePresence>{mobileOpen && <motion.nav className="mobile-nav" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .2 }} aria-label={language === 'fa' ? 'منوی اصلی' : 'Main navigation'}>
         <div className="mobile-nav-links page-gutter"><Link onClick={() => setMobileOpen(false)} to="/products">{t(language, 'products')}<span>01</span></Link>{categories.slice(0, 6).map((c, i) => <Link onClick={() => setMobileOpen(false)} key={c.id} to={`/category/${c.id}`}>{language === 'fa' ? c.fa : c.en}<span>{String(i + 2).padStart(2, '0')}</span></Link>)}<Link onClick={() => setMobileOpen(false)} to="/offers">{t(language, 'offers')}<span>08</span></Link></div>
-        <div className="mobile-nav-foot page-gutter"><Link onClick={() => setMobileOpen(false)} to="/account/login">{t(language, 'account')}</Link><button onClick={toggleLanguage}><Languages size={16} />{language === 'fa' ? 'English' : 'فارسی'}</button></div>
+        <div className="mobile-nav-foot page-gutter"><Link onClick={() => setMobileOpen(false)} to="/account">{t(language, 'account')}</Link><Link onClick={() => setMobileOpen(false)} to="/account/login">{t(language, 'login')}</Link><button onClick={toggleLanguage}><Languages size={16} />{language === 'fa' ? 'English' : 'فارسی'}</button></div>
       </motion.nav>}</AnimatePresence>
       <div className="header-search-desktop page-gutter"><SearchForm language={language} query={query} setQuery={setQuery} onSubmit={goSearch} /></div>
   </header>
@@ -86,7 +86,7 @@ export function Footer() {
   const subscribe = (event: FormEvent) => { event.preventDefault(); if (email.includes('@')) setSubscribed(true) }
   const links: { title: string; rows: [string, string][] }[] = [
     { title: language === 'fa' ? 'خرید' : 'Shop', rows: [[t(language, 'products'), '/products'], [t(language, 'new'), '/new'], [t(language, 'offers'), '/offers'], [t(language, 'compare'), '/compare']] },
-    { title: language === 'fa' ? 'راهنما' : 'Help', rows: [[t(language, 'contact'), '/contact'], [t(language, 'faq'), '/faq'], [t(language, 'shippingInfo'), '/shipping'], [t(language, 'account'), '/account']] },
+    { title: language === 'fa' ? 'راهنما' : 'Help', rows: [[t(language, 'contact'), '/contact'], [t(language, 'faq'), '/faq'], [t(language, 'shippingInfo'), '/shipping'], [t(language, 'account'), '/account'], [t(language, 'login'), '/account/login']] },
     { title: language === 'fa' ? 'نُکسرا' : 'Noxera', rows: [[t(language, 'about'), '/about'], [t(language, 'terms'), '/terms'], [t(language, 'privacy'), '/privacy']] },
   ]
   return <footer className="site-footer"><div className="footer-top page-gutter"><div className="footer-brand"><Link className="brand-lockup" to="/"><span className="brand-symbol" aria-hidden="true">N</span><span>NOXERA</span><i aria-hidden="true" /></Link><p>{language === 'fa' ? 'فناوری خوب، انتخابی آگاهانه است.' : 'Good technology is a considered choice.'}</p><div className="footer-social"><a href="https://instagram.com" rel="noreferrer">ig<span className="sr-only"> Instagram</span></a><a href="https://t.me" rel="noreferrer">tg<span className="sr-only"> Telegram</span></a><a href="https://linkedin.com" rel="noreferrer">in<span className="sr-only"> LinkedIn</span></a></div></div>

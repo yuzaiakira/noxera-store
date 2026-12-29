@@ -190,7 +190,8 @@ html[dir="ltr"] .text-link:hover .text-link-arrow { transform: translateX(2px); 
   .mobile-nav-links { display: grid; grid-template-columns: 1fr 1fr; padding-top: 15px; }
   .mobile-nav-links a { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,.09); font-size: 12px; }
   .mobile-nav-links span { color: var(--gold); font: 9px 'DM Sans',sans-serif; }
-  .mobile-nav-foot { min-height: 56px; display: flex; align-items: center; justify-content: space-between; color: var(--gold-light); font-size: 11px; }
+  .mobile-nav-foot { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 14px; color: var(--gold-light); font-size: 11px; }
+  .mobile-nav-foot a { color: var(--gold-light); }
   .mobile-nav-foot button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 0; border: 0; color: var(--gold-light); background: none; font-size: 11px; }
   .category-menu { position: fixed; inset: 100px 12px auto; padding: 19px; }
   .category-menu-grid { grid-template-columns: repeat(2,1fr); gap: 0 16px; }
